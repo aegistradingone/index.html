@@ -1,0 +1,2113 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aegis AI" />
+  <meta name="theme-color" content="#000000" />
+  <title>Aegis AI — iOS Trading Sandbox</title>
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="" />
+  <link id="manifest-link" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'system-ui', 'sans-serif'],
+            mono: ['"SF Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+          },
+          colors: {
+            iosBg: '#000000',
+            iosCard: '#1C1C1E',
+            iosElevated: '#2C2C2E',
+            iosBlue: '#0A84FF',
+            iosGreen: '#30D158',
+            iosRed: '#FF453A',
+            iosOrange: '#FF9F0A',
+            iosPurple: '#BF5AF2',
+            iosGray: '#8E8E93',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #000000;
+      color: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Prevent iOS Safari auto-zoom on input focus */
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+    /* Hairline borders */
+    .ios-hairline-b {
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.12);
+    }
+    .ios-hairline-t {
+      border-top: 0.5px solid rgba(255, 255, 255, 0.12);
+    }
+    .ios-hairline {
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
+    }
+    /* Frosted glass bars */
+    .ios-glass {
+      background: rgba(28, 28, 30, 0.78);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+    }
+    /* Tactile iOS press */
+    .ios-press {
+      transition: transform 0.12s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.12s ease;
+    }
+    .ios-press:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+    /* Authentic 51x31px iOS Switch */
+    .ios-switch {
+      width: 51px;
+      height: 31px;
+      border-radius: 9999px;
+      background-color: #39393D;
+      position: relative;
+      transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .ios-switch[aria-checked="true"] {
+      background-color: #30D158;
+    }
+    .ios-switch-knob {
+      width: 27px;
+      height: 27px;
+      border-radius: 9999px;
+      background-color: #FFFFFF;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), 0 1px 1px rgba(0, 0, 0, 0.2);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .ios-switch[aria-checked="true"] .ios-switch-knob {
+      transform: translateX(20px);
+    }
+    /* Hide scrollbars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Ticker marquee */
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerScroll 48s linear infinite;
+    }
+    .ticker-track:hover, .ticker-track:active {
+      animation-play-state: paused;
+    }
+
+    /* Safe Areas */
+    .safe-top {
+      padding-top: max(0.6rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    /* Desktop iPhone Pro Bezel Frame (> 500px) */
+    @media (min-width: 501px) {
+      body {
+        background: radial-gradient(circle at 50% 20%, #111827 0%, #000000 75%);
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      #iphone-shell {
+        width: 410px;
+        height: 852px;
+        max-height: 94dvh;
+        border-radius: 52px;
+        border: 8px solid #242426;
+        box-shadow: 0 0 0 1px rgba(255,255,255,0.14), 0 30px 90px rgba(0,0,0,0.85);
+      }
+      #dynamic-island { display: flex; }
+      #home-indicator { display: flex; }
+      .desktop-island-pad { padding-top: 42px; }
+    }
+    @media (max-width: 500px) {
+      #iphone-shell {
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+      }
+      #dynamic-island { display: none; }
+      #home-indicator { display: none; }
+    }
+
+    /* Bottom Sheet animation */
+    .sheet-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .sheet-panel {
+      transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- IPHONE PRO SHELL -->
+  <div id="iphone-shell" class="bg-iosBg flex flex-col overflow-hidden relative">
+
+    <!-- Dynamic Island (Desktop Preview Only) -->
+    <div id="dynamic-island" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-50 w-[116px] h-[30px] bg-black rounded-full items-center justify-end pr-3 border border-white/10 pointer-events-none">
+      <div class="w-2.5 h-2.5 rounded-full bg-[#121926] border border-white/10"></div>
+    </div>
+
+    <!-- 1. FROSTED GLASS TOP HEADER -->
+    <header class="ios-glass ios-hairline-b safe-top desktop-island-pad px-4 pb-2.5 flex items-center justify-between gap-2 shrink-0 z-20">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-[10px] bg-iosBlue/15 border border-iosBlue/35 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-iosBlue" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9.5-4-1.3-7-5-7-9.5V7l7-4z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[15px] font-bold tracking-tight text-white">Aegis AI</span>
+            <span id="header-ws-dot" class="w-2 h-2 rounded-full bg-iosOrange animate-pulse" title="Live Feed Status"></span>
+          </div>
+          <div id="header-sub" class="text-[11px] text-iosGray leading-none mt-0.5">220+ Markets &bull; Standby</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="text-right">
+          <div id="header-equity" class="text-[15px] font-bold tabular-nums text-white leading-tight">$10,000.00</div>
+          <div id="header-pnl" class="text-[11px] font-semibold tabular-nums text-iosGray leading-tight">+$0.00 (0.00%)</div>
+        </div>
+        <button id="btn-open-sandbox-sheet" aria-label="Sandbox Settings" class="ios-press w-8 h-8 rounded-full bg-iosElevated flex items-center justify-center text-iosBlue">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. SCROLLING LIVE TICKER TAPE -->
+    <div class="w-full bg-[#0A0A0C] ios-hairline-b overflow-hidden py-1.5 shrink-0 select-none">
+      <div id="ticker-track" class="ticker-track flex items-center gap-5 px-3"></div>
+    </div>
+
+    <!-- SMART SAFARI INSTALL BANNER (Shown only in iOS Safari non-standalone mode) -->
+    <div id="safari-install-banner" class="hidden px-3.5 py-2 bg-iosBlue/15 ios-hairline-b flex items-center justify-between gap-2 shrink-0">
+      <button id="btn-open-install-guide" class="flex items-center gap-2 text-left flex-1">
+        <span class="w-6 h-6 rounded-lg bg-iosBlue text-white flex items-center justify-center shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        </span>
+        <span class="text-[11px] text-white leading-tight"><strong class="text-iosBlue">Install on iPhone:</strong> Tap Share &rarr; Add to Home Screen</span>
+      </button>
+      <button id="btn-dismiss-install" class="text-iosGray hover:text-white text-sm font-bold px-1.5">&times;</button>
+    </div>
+
+    <!-- GUARDRAIL SHUTDOWN BANNER -->
+    <div id="guardrail-banner" class="hidden px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 shrink-0 ios-hairline-b">
+      <span id="guardrail-banner-msg" class="leading-snug"></span>
+      <button id="btn-dismiss-guardrail" class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-semibold shrink-0">Dismiss</button>
+    </div>
+
+    <!-- 3. MAIN SCROLLABLE VIEWPORT -->
+    <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar relative bg-iosBg">
+
+      <!-- ==================== TAB 1: MARKETS ==================== -->
+      <section id="tab-markets" class="tab-view p-3.5 space-y-3 pb-6">
+        <!-- iOS Search Bar & Sort -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-iosGray absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="market-search" type="search" placeholder="Search 220+ tickers..." autocomplete="off"
+              class="w-full bg-iosCard rounded-xl pl-9 pr-8 py-2 text-white placeholder-iosGray focus:outline-none focus:ring-1 focus:ring-iosBlue" />
+            <button id="btn-clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-iosGray/40 text-black text-[10px] font-bold flex items-center justify-center">&times;</button>
+          </div>
+          <select id="market-sort" class="bg-iosCard rounded-xl px-2.5 py-2 text-white focus:outline-none focus:ring-1 focus:ring-iosBlue">
+            <option value="GAINERS">Gainers</option>
+            <option value="LOSERS">Losers</option>
+            <option value="PRICE_DESC">Price</option>
+            <option value="AZ">A–Z</option>
+          </select>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button data-cat="ALL" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-iosBlue text-white whitespace-nowrap transition">All (<span id="count-all">221</span>)</button>
+          <button data-cat="WATCHLIST" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-iosCard text-iosGray whitespace-nowrap transition">★ Watchlist</button>
+          <button data-cat="CRYPTO" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-iosCard text-iosGray whitespace-nowrap transition">Crypto</button>
+          <button data-cat="TECH" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-iosCard text-iosGray whitespace-nowrap transition">US Tech</button>
+          <button data-cat="BLUECHIP" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-iosCard text-iosGray whitespace-nowrap transition">Blue Chips</button>
+          <button data-cat="GLOBAL" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-iosCard text-iosGray whitespace-nowrap transition">Global</button>
+          <button data-cat="ETF" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-iosCard text-iosGray whitespace-nowrap transition">ETFs</button>
+          <button data-cat="FOREX" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-iosCard text-iosGray whitespace-nowrap transition">Forex</button>
+          <button data-cat="COMMODITIES" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-iosCard text-iosGray whitespace-nowrap transition">Commodities</button>
+        </div>
+
+        <!-- Status Strip -->
+        <div class="flex items-center justify-between px-1 text-[11px] text-iosGray">
+          <span id="market-showing-count">Showing 40 of 221</span>
+          <span id="ws-feed-pill" class="px-2 py-0.5 rounded-full bg-iosOrange/15 text-iosOrange font-medium">Connecting WS...</span>
+        </div>
+
+        <!-- Grouped iOS Inset List -->
+        <div id="markets-list" class="bg-iosCard rounded-2xl overflow-hidden divide-y divide-white/10"></div>
+
+        <button id="btn-load-more" class="hidden ios-press w-full py-3 rounded-2xl bg-iosCard text-iosBlue text-sm font-semibold">
+          Load More Assets
+        </button>
+      </section>
+
+      <!-- ==================== TAB 2: TRADE ==================== -->
+      <section id="tab-trade" class="tab-view hidden p-3.5 space-y-3 pb-6">
+        <!-- Active Asset Header Card -->
+        <div class="bg-iosCard rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <button id="btn-open-switcher" class="ios-press flex items-center gap-1 text-xl font-bold text-white">
+                  <span id="trade-symbol">BTC/USD</span>
+                  <svg class="w-4 h-4 text-iosGray" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                <button id="btn-trade-star" class="text-xl leading-none text-iosGray px-1">☆</button>
+              </div>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span id="trade-name" class="text-xs text-iosGray truncate">Bitcoin</span>
+                <span id="trade-live-badge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-iosGreen/15 text-iosGreen">LIVE</span>
+              </div>
+            </div>
+            <div class="text-right tabular-nums shrink-0">
+              <div id="trade-price" class="text-xl font-bold text-white">$96,400.00</div>
+              <div id="trade-pct" class="text-xs font-semibold text-iosGreen">+0.00%</div>
+            </div>
+          </div>
+
+          <!-- Technical Badges -->
+          <div class="grid grid-cols-3 gap-2 pt-2 ios-hairline-t text-xs tabular-nums">
+            <div class="bg-iosElevated rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+              <span class="text-iosGray">RSI</span>
+              <span id="ind-rsi" class="font-semibold text-white">50.0</span>
+            </div>
+            <div class="bg-iosElevated rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+              <span class="text-iosGray">SMA</span>
+              <span id="ind-sma" class="font-semibold text-iosOrange">—</span>
+            </div>
+            <div class="bg-iosElevated rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+              <span class="text-iosGray">EMA</span>
+              <span id="ind-ema" class="font-semibold text-iosPurple">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Touch-First Interactive Chart Card -->
+        <div class="bg-iosCard rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <div class="flex items-center gap-1.5">
+              <button data-overlay="sma" class="overlay-btn px-2.5 py-1 rounded-full bg-iosOrange/20 text-iosOrange font-semibold">SMA 10</button>
+              <button data-overlay="ema" class="overlay-btn px-2.5 py-1 rounded-full bg-iosPurple/20 text-iosPurple font-semibold">EMA 20</button>
+              <button data-overlay="bb" class="overlay-btn px-2.5 py-1 rounded-full bg-iosElevated text-iosGray font-medium">Bollinger</button>
+            </div>
+            <span class="text-iosGray">Scrub chart</span>
+          </div>
+
+          <div id="chart-wrapper" class="relative w-full h-[215px] select-none touch-none">
+            <canvas id="ios-chart" class="w-full h-full block"></canvas>
+            <div id="chart-tooltip" class="hidden pointer-events-none absolute top-1.5 left-1.5 bg-iosElevated/95 ios-hairline rounded-lg px-2.5 py-1 text-xs tabular-nums text-white shadow-lg"></div>
+          </div>
+        </div>
+
+        <!-- Pro Order Ticket -->
+        <div class="bg-iosCard rounded-2xl p-4 space-y-3.5">
+          <!-- iOS Segmented Buy / Sell -->
+          <div class="grid grid-cols-2 gap-1 p-1 bg-iosElevated rounded-xl">
+            <button id="btn-side-buy" class="py-2 rounded-[9px] text-sm font-semibold bg-iosGreen text-black shadow transition">Buy</button>
+            <button id="btn-side-sell" class="py-2 rounded-[9px] text-sm font-medium text-iosGray transition">Sell</button>
+          </div>
+
+          <!-- iOS Segmented Order Type -->
+          <div class="grid grid-cols-3 gap-1 p-1 bg-iosElevated rounded-xl text-xs">
+            <button data-otype="MARKET" class="otype-btn py-1.5 rounded-[8px] font-semibold bg-iosCard text-white shadow transition">Market</button>
+            <button data-otype="LIMIT" class="otype-btn py-1.5 rounded-[8px] font-medium text-iosGray transition">Limit</button>
+            <button data-otype="STOP" class="otype-btn py-1.5 rounded-[8px] font-medium text-iosGray transition">Stop-Loss</button>
+          </div>
+
+          <!-- Trigger Price (Limit/Stop) -->
+          <div id="trigger-price-wrap" class="hidden">
+            <label id="trigger-price-label" class="block text-xs text-iosGray mb-1">Limit Price (USD)</label>
+            <input id="input-trigger-price" type="number" step="any" inputmode="decimal"
+              class="w-full bg-iosElevated rounded-xl px-3.5 py-2.5 text-white tabular-nums focus:outline-none focus:ring-1 focus:ring-iosBlue" />
+          </div>
+
+          <!-- Order Amount -->
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-iosGray">Amount (USD)</span>
+              <span class="tabular-nums text-iosGray">Avail: <strong id="trade-avail-cash" class="text-white">$10,000.00</strong></span>
+            </div>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-iosGray font-semibold">$</span>
+              <input id="trade-amount" type="number" value="1000" min="10" step="any" inputmode="decimal"
+                class="w-full bg-iosElevated rounded-xl pl-8 pr-3.5 py-2.5 text-white font-semibold tabular-nums focus:outline-none focus:ring-1 focus:ring-iosBlue" />
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-2">
+              <button data-alloc="0.25" class="alloc-btn ios-press py-2 rounded-xl bg-iosElevated text-xs font-semibold text-white">25%</button>
+              <button data-alloc="0.50" class="alloc-btn ios-press py-2 rounded-xl bg-iosElevated text-xs font-semibold text-white">50%</button>
+              <button data-alloc="1.00" class="alloc-btn ios-press py-2 rounded-xl bg-iosElevated text-xs font-semibold text-white">100%</button>
+            </div>
+          </div>
+
+          <!-- Optional Take-Profit / Stop-Loss -->
+          <div id="tpsl-wrap" class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] text-iosGreen font-medium mb-1">Take-Profit %</label>
+              <input id="input-tp-pct" type="number" placeholder="Optional" min="0.5" step="0.5" inputmode="decimal"
+                class="w-full bg-iosElevated rounded-xl px-3 py-2 text-white tabular-nums placeholder-iosGray/60 focus:outline-none focus:ring-1 focus:ring-iosGreen" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-iosRed font-medium mb-1">Stop-Loss %</label>
+              <input id="input-sl-pct" type="number" placeholder="Optional" min="0.5" step="0.5" inputmode="decimal"
+                class="w-full bg-iosElevated rounded-xl px-3 py-2 text-white tabular-nums placeholder-iosGray/60 focus:outline-none focus:ring-1 focus:ring-iosRed" />
+            </div>
+          </div>
+
+          <!-- Summary Row -->
+          <div class="flex items-center justify-between text-xs tabular-nums text-iosGray bg-black/40 rounded-xl px-3 py-2">
+            <span>Est. Qty: <strong id="trade-est-qty" class="text-white">0.0000</strong></span>
+            <span id="trade-pos-info">Held: 0.0000</span>
+          </div>
+
+          <!-- Submit Button -->
+          <button id="btn-submit-order" class="ios-press w-full py-3.5 rounded-2xl bg-iosGreen text-black font-bold text-base">
+            Buy BTC/USD
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: AI BOT ==================== -->
+      <section id="tab-ai" class="tab-view hidden p-3.5 space-y-3.5 pb-6">
+        <!-- Master iOS Switch Card -->
+        <div class="bg-iosCard rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base font-bold text-white">AI Autopilot</h2>
+                <span id="ai-status-badge" class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-iosElevated text-iosGray">Standby</span>
+              </div>
+              <p class="text-xs text-iosGray mt-0.5">Autonomous scanning & trade execution</p>
+            </div>
+            <button id="ai-master-toggle" class="ios-switch" role="switch" aria-checked="false" aria-label="Toggle AI Autopilot">
+              <span class="ios-switch-knob"></span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between pt-2 ios-hairline-t">
+            <span class="text-xs text-iosGray">Next Scan: <strong id="ai-countdown" class="tabular-nums text-iosBlue">—</strong></span>
+            <button id="btn-scan-now" class="ios-press px-3.5 py-1.5 rounded-full bg-iosBlue/15 text-iosBlue text-xs font-semibold">
+              Scan Now
+            </button>
+          </div>
+        </div>
+
+        <!-- Profit Goal & Kill Switch Guardrails -->
+        <div class="bg-iosCard rounded-2xl p-4 space-y-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-iosGray">Hard Guardrails</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-iosGreen font-medium mb-1">Profit Goal (+$)</label>
+              <input id="ai-profit-goal" type="number" value="500" min="10" step="50" inputmode="decimal"
+                class="w-full bg-iosElevated rounded-xl px-3 py-2 text-iosGreen font-semibold tabular-nums focus:outline-none focus:ring-1 focus:ring-iosGreen" />
+            </div>
+            <div>
+              <label class="block text-xs text-iosRed font-medium mb-1">Kill Switch (-$)</label>
+              <input id="ai-max-loss" type="number" value="250" min="10" step="25" inputmode="decimal"
+                class="w-full bg-iosElevated rounded-xl px-3 py-2 text-iosRed font-semibold tabular-nums focus:outline-none focus:ring-1 focus:ring-iosRed" />
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-1">
+            <div>
+              <div class="flex justify-between text-xs tabular-nums mb-1">
+                <span class="text-iosGray">Goal Progress</span>
+                <span id="ai-goal-pct" class="text-iosGreen font-semibold">0.0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-iosElevated overflow-hidden">
+                <div id="ai-goal-bar" class="h-full bg-iosGreen transition-all duration-500 rounded-full" style="width:0%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs tabular-nums mb-1">
+                <span class="text-iosGray">Kill Switch Drawdown</span>
+                <span id="ai-loss-pct" class="text-iosGray font-semibold">0.0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-iosElevated overflow-hidden">
+                <div id="ai-loss-bar" class="h-full bg-iosRed transition-all duration-500 rounded-full" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Intelligence Mode (Quant vs Gemini AI) -->
+        <div class="bg-iosCard rounded-2xl p-4 space-y-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-iosGray">AI Engine Mode</h3>
+          <div class="grid grid-cols-2 gap-1 p-1 bg-iosElevated rounded-xl text-xs">
+            <button data-engine="QUANT" class="engine-btn py-2 rounded-[9px] font-semibold bg-iosCard text-white shadow transition">Built-in Quant</button>
+            <button data-engine="GEMINI" class="engine-btn py-2 rounded-[9px] font-medium text-iosGray transition">Gemini AI</button>
+          </div>
+
+          <div id="gemini-config-box" class="hidden space-y-2.5 pt-1">
+            <div>
+              <label class="block text-xs text-iosGray mb-1">Gemini Model</label>
+              <select id="select-gemini-model" class="w-full bg-iosElevated rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-iosBlue">
+                <option value="gemini-2.5-flash-lite" selected>gemini-2.5-flash-lite (Fast / Free Tier)</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash (Balanced)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-iosGray mb-1">Google AI Studio Key (Stored Locally)</label>
+              <input id="input-gemini-key" type="password" placeholder="AIzaSy..." autocomplete="off"
+                class="w-full bg-iosElevated rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-iosBlue" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Strategy & Controls -->
+        <div class="bg-iosCard rounded-2xl p-4 space-y-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-iosGray">Strategy Controls</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-iosGray mb-1">Style</label>
+              <select id="ai-strategy" class="w-full bg-iosElevated rounded-xl px-2.5 py-2 text-white">
+                <option value="MOMENTUM">Momentum</option>
+                <option value="MEAN_REV">Mean Reversion</option>
+                <option value="BALANCED" selected>Balanced</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-iosGray mb-1">Market Scope</label>
+              <select id="ai-scope" class="w-full bg-iosElevated rounded-xl px-2.5 py-2 text-white">
+                <option value="ALL">All Markets</option>
+                <option value="WATCHLIST">Watchlist</option>
+                <option value="CRYPTO">Crypto Only</option>
+                <option value="STOCKS">Stocks Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs text-iosGray mb-1">Scan Interval</label>
+              <select id="ai-interval" class="w-full bg-iosElevated rounded-xl px-2.5 py-2 text-white">
+                <option value="10">10 sec</option>
+                <option value="30" selected>30 sec</option>
+                <option value="60">60 sec</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-iosGray mb-1">Min Confidence: <strong id="ai-conf-label" class="text-iosBlue">70%</strong></label>
+              <input id="ai-min-conf" type="range" min="50" max="95" value="70" step="5" class="w-full accent-iosBlue mt-2 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Live AI Decision Feed -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-iosGray">AI Decision Feed</h3>
+            <span id="ai-log-count" class="text-xs text-iosGray tabular-nums">0 verdicts</span>
+          </div>
+          <div id="ai-decision-log" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: PORTFOLIO ==================== -->
+      <section id="tab-portfolio" class="tab-view hidden p-3.5 space-y-3.5 pb-6">
+        <!-- Total Equity Card -->
+        <div class="bg-iosCard rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-iosGray">Total Sandbox Equity</span>
+            <span id="port-winrate" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-iosBlue/15 text-iosBlue">Win Rate: —</span>
+          </div>
+          <div>
+            <div id="port-equity" class="text-3xl font-bold tabular-nums text-white">$10,000.00</div>
+            <div id="port-return" class="text-xs font-semibold tabular-nums text-iosGray mt-0.5">+$0.00 (0.00%)</div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-2.5 ios-hairline-t text-xs tabular-nums">
+            <div>
+              <div class="text-[11px] text-iosGray">Cash</div>
+              <div id="port-cash" class="font-semibold text-white mt-0.5">$10,000.00</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-iosGray">Unrealized</div>
+              <div id="port-unrealized" class="font-semibold text-iosGray mt-0.5">$0.00</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-iosGray">Realized</div>
+              <div id="port-realized" class="font-semibold text-iosGray mt-0.5">$0.00</div>
+            </div>
+          </div>
+          <button id="btn-port-sandbox-settings" class="ios-press w-full py-2.5 rounded-xl bg-iosElevated text-iosBlue text-xs font-semibold">
+            Manage Sandbox Balance / Deposit / Reset
+          </button>
+        </div>
+
+        <!-- Open Positions -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-iosGray">Open Positions (<span id="port-pos-count">0</span>)</h3>
+            <button id="btn-close-all-pos" class="text-xs font-semibold text-iosRed">Close All</button>
+          </div>
+          <div id="port-positions-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Pending Orders -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-iosGray px-1">Pending Orders (<span id="port-pending-count">0</span>)</h3>
+          <div id="port-pending-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Trade History & Share/Export CSV -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-iosGray">Trade History (<span id="port-hist-count">0</span>)</h3>
+            <button id="btn-share-csv" class="text-xs font-semibold text-iosBlue flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              Share / CSV
+            </button>
+          </div>
+          <div id="port-history-list" class="space-y-2"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 4. FROSTED GLASS iOS TAB BAR -->
+    <nav class="ios-glass ios-hairline-t safe-bottom px-2 pt-1.5 grid grid-cols-4 shrink-0 z-20">
+      <button data-tab="markets" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-iosBlue">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+        </svg>
+        <span class="text-[10px] font-medium">Markets</span>
+      </button>
+
+      <button data-tab="trade" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-iosGray">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+        </svg>
+        <span class="text-[10px] font-medium">Trade</span>
+      </button>
+
+      <button data-tab="ai" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-iosGray relative">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+        </svg>
+        <span class="text-[10px] font-medium">AI Bot</span>
+        <span id="nav-ai-dot" class="hidden absolute top-1 right-6 w-2 h-2 rounded-full bg-iosGreen"></span>
+      </button>
+
+      <button data-tab="portfolio" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-iosGray">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" />
+        </svg>
+        <span class="text-[10px] font-medium">Portfolio</span>
+      </button>
+    </nav>
+
+    <!-- Home Indicator (Desktop Preview Only) -->
+    <div id="home-indicator" class="hidden bg-[#161618] pb-2 pt-1 justify-center shrink-0">
+      <div class="w-32 h-1 rounded-full bg-white/30"></div>
+    </div>
+
+    <!-- iOS BOTTOM SHEET: SANDBOX BALANCE & FUNDS -->
+    <div id="sandbox-sheet" class="hidden absolute inset-0 z-40 bg-black/60 backdrop-blur-sm flex flex-col justify-end">
+      <div class="bg-iosCard rounded-t-[28px] p-5 pb-8 space-y-4 ios-hairline-t shadow-2xl">
+        <div class="w-9 h-1 rounded-full bg-white/25 mx-auto -mt-1"></div>
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-white">Sandbox Funds</h3>
+          <button id="btn-close-sandbox-sheet" class="w-7 h-7 rounded-full bg-iosElevated text-iosGray flex items-center justify-center font-bold">&times;</button>
+        </div>
+
+        <!-- Starting Balance Presets -->
+        <div class="space-y-2">
+          <div class="flex justify-between text-xs text-iosGray">
+            <span>Starting Balance ($100 – $100M)</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-preset="500" class="preset-bal ios-press py-2 rounded-xl bg-iosElevated text-xs font-semibold text-white">$500</button>
+            <button data-preset="1000" class="preset-bal ios-press py-2 rounded-xl bg-iosElevated text-xs font-semibold text-white">$1K</button>
+            <button data-preset="10000" class="preset-bal ios-press py-2 rounded-xl bg-iosElevated text-xs font-semibold text-white">$10K</button>
+            <button data-preset="50000" class="preset-bal ios-press py-2 rounded-xl bg-iosElevated text-xs font-semibold text-white">$50K</button>
+            <button data-preset="100000" class="preset-bal ios-press py-2 rounded-xl bg-iosElevated text-xs font-semibold text-white">$100K</button>
+            <button data-preset="1000000" class="preset-bal ios-press py-2 rounded-xl bg-iosElevated text-xs font-semibold text-white">$1M</button>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <input id="sheet-start-input" type="number" value="10000" min="100" max="100000000" step="100" inputmode="decimal"
+              class="flex-1 bg-iosElevated rounded-xl px-3.5 py-2.5 text-white tabular-nums focus:outline-none focus:ring-1 focus:ring-iosBlue" />
+            <button id="btn-sheet-reset" class="ios-press px-4 py-2.5 rounded-xl bg-iosBlue text-white text-sm font-semibold whitespace-nowrap">Apply & Reset</button>
+          </div>
+        </div>
+
+        <!-- Deposit / Withdraw On The Fly -->
+        <div class="pt-3 ios-hairline-t space-y-2">
+          <div class="text-xs text-iosGray">Deposit / Withdraw Cash (Keeps Open Positions)</div>
+          <div class="flex gap-2">
+            <input id="sheet-adjust-input" type="number" value="1000" min="10" step="100" inputmode="decimal"
+              class="flex-1 bg-iosElevated rounded-xl px-3.5 py-2.5 text-white tabular-nums focus:outline-none focus:ring-1 focus:ring-iosBlue" />
+            <button id="btn-sheet-deposit" class="ios-press px-3.5 py-2.5 rounded-xl bg-iosGreen/20 text-iosGreen text-sm font-semibold">+ Add</button>
+            <button id="btn-sheet-withdraw" class="ios-press px-3.5 py-2.5 rounded-xl bg-iosRed/20 text-iosRed text-sm font-semibold">- Take</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- iOS BOTTOM SHEET: QUICK ASSET SWITCHER -->
+    <div id="switcher-sheet" class="hidden absolute inset-0 z-40 bg-black/60 backdrop-blur-sm flex flex-col justify-end">
+      <div class="bg-iosCard rounded-t-[28px] p-4 pb-6 flex flex-col h-[78%] ios-hairline-t shadow-2xl space-y-3">
+        <div class="w-9 h-1 rounded-full bg-white/25 mx-auto"></div>
+        <div class="flex items-center gap-2">
+          <input id="switcher-search" type="search" placeholder="Jump to any of 220+ assets..." autocomplete="off"
+            class="flex-1 bg-iosElevated rounded-xl px-3.5 py-2 text-white placeholder-iosGray focus:outline-none focus:ring-1 focus:ring-iosBlue" />
+          <button id="btn-close-switcher" class="px-3 py-2 text-sm font-semibold text-iosBlue">Done</button>
+        </div>
+        <div id="switcher-list" class="flex-1 overflow-y-auto divide-y divide-white/10"></div>
+      </div>
+    </div>
+
+    <!-- iOS BOTTOM SHEET: SAFARI INSTALL GUIDE -->
+    <div id="install-sheet" class="hidden absolute inset-0 z-50 bg-black/65 backdrop-blur-sm flex flex-col justify-end">
+      <div class="bg-iosCard rounded-t-[28px] p-5 pb-8 space-y-4 ios-hairline-t shadow-2xl">
+        <div class="w-9 h-1 rounded-full bg-white/25 mx-auto -mt-1"></div>
+        <h3 class="text-lg font-bold text-white text-center">Add Aegis AI to iPhone</h3>
+        <div class="space-y-3 text-sm text-white/90">
+          <div class="flex items-center gap-3 bg-iosElevated rounded-2xl p-3">
+            <span class="w-7 h-7 rounded-full bg-iosBlue/20 text-iosBlue font-bold flex items-center justify-center shrink-0">1</span>
+            <span>Tap the <strong>Share</strong> button at the bottom of Safari.</span>
+          </div>
+          <div class="flex items-center gap-3 bg-iosElevated rounded-2xl p-3">
+            <span class="w-7 h-7 rounded-full bg-iosBlue/20 text-iosBlue font-bold flex items-center justify-center shrink-0">2</span>
+            <span>Scroll down and tap <strong>Add to Home Screen</strong>.</span>
+          </div>
+          <div class="flex items-center gap-3 bg-iosElevated rounded-2xl p-3">
+            <span class="w-7 h-7 rounded-full bg-iosBlue/20 text-iosBlue font-bold flex items-center justify-center shrink-0">3</span>
+            <span>Ensure <strong>Open as Web App</strong> is enabled, then tap <strong>Add</strong>.</span>
+          </div>
+        </div>
+        <button id="btn-close-install-sheet" class="ios-press w-full py-3 rounded-2xl bg-iosBlue text-white font-semibold text-sm">Got It</button>
+      </div>
+    </div>
+
+    <!-- IN-APP TOAST AREA -->
+    <div id="toast-area" class="pointer-events-none absolute top-16 left-4 right-4 z-50 flex flex-col gap-2"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DYNAMIC 180x180 PNG APPLE TOUCH ICON + INLINE PWA MANIFEST
+    // =========================================================================
+    function generateAppleTouchIconAndManifest() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 180; c.height = 180;
+        const g = c.getContext('2d');
+
+        // Dark obsidian rounded background
+        const bgGrad = g.createLinearGradient(0, 0, 180, 180);
+        bgGrad.addColorStop(0, '#0C1222');
+        bgGrad.addColorStop(1, '#000000');
+        g.fillStyle = bgGrad;
+        g.fillRect(0, 0, 180, 180);
+
+        // Subtle radial blue/cyan glow
+        const glow = g.createRadialGradient(90, 88, 10, 90, 90, 72);
+        glow.addColorStop(0, 'rgba(10, 132, 255, 0.45)');
+        glow.addColorStop(1, 'rgba(10, 132, 255, 0)');
+        g.fillStyle = glow;
+        g.fillRect(0, 0, 180, 180);
+
+        // Glowing Aegis Shield emblem
+        g.beginPath();
+        g.moveTo(90, 34);
+        g.lineTo(138, 56);
+        g.lineTo(138, 94);
+        g.quadraticCurveTo(138, 132, 90, 150);
+        g.quadraticCurveTo(42, 132, 42, 94);
+        g.lineTo(42, 56);
+        g.closePath();
+        const shieldGrad = g.createLinearGradient(42, 34, 138, 150);
+        shieldGrad.addColorStop(0, '#0A84FF');
+        shieldGrad.addColorStop(1, '#30D158');
+        g.strokeStyle = shieldGrad;
+        g.lineWidth = 7;
+        g.stroke();
+
+        // Inner pulse trend line
+        g.beginPath();
+        g.moveTo(64, 102);
+        g.lineTo(80, 86);
+        g.lineTo(94, 98);
+        g.lineTo(116, 72);
+        g.strokeStyle = '#FFFFFF';
+        g.lineWidth = 6;
+        g.lineCap = 'round';
+        g.lineJoin = 'round';
+        g.stroke();
+
+        const pngDataUrl = c.toDataURL('image/png');
+        document.getElementById('apple-touch-icon-link').href = pngDataUrl;
+
+        const manifest = {
+          name: 'Aegis AI Trading Sandbox',
+          short_name: 'Aegis AI',
+          display: 'standalone',
+          background_color: '#000000',
+          theme_color: '#000000',
+          icons: [{ src: pngDataUrl, sizes: '180x180', type: 'image/png' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        document.getElementById('manifest-link').href = URL.createObjectURL(blob);
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 2. 220+ REAL ASSET UNIVERSE ACROSS 7 MARKETS
+    // =========================================================================
+    const RAW_CATALOG = {
+      CRYPTO: [
+        ['BTC/USD','Bitcoin',96400,2],['ETH/USD','Ethereum',3420,2],['SOL/USD','Solana',218,2],
+        ['BNB/USD','BNB',685,2],['XRP/USD','XRP',2.42,4],['DOGE/USD','Dogecoin',0.36,4],
+        ['ADA/USD','Cardano',0.96,4],['AVAX/USD','Avalanche',42.5,2],['LINK/USD','Chainlink',24.8,2],
+        ['DOT/USD','Polkadot',8.45,3],['POL/USD','Polygon',0.58,4],['UNI/USD','Uniswap',14.2,2],
+        ['LTC/USD','Litecoin',112.5,2],['BCH/USD','Bitcoin Cash',495,2],['ATOM/USD','Cosmos',7.85,3],
+        ['NEAR/USD','NEAR Protocol',6.15,3],['APT/USD','Aptos',11.8,2],['ARB/USD','Arbitrum',0.92,4],
+        ['OP/USD','Optimism',2.15,3],['SUI/USD','Sui',4.35,4],['INJ/USD','Injective',26.4,2],
+        ['TIA/USD','Celestia',6.85,3],['SEI/USD','Sei',0.54,4],['FET/USD','Fetch.ai',1.65,3],
+        ['RENDER/USD','Render',8.25,2],['AAVE/USD','Aave',315,2],['MKR/USD','Maker',1890,2],
+        ['LDO/USD','Lido DAO',1.95,3],['SHIB/USD','Shiba Inu',0.0000245,7],['PEPE/USD','Pepe',0.0000192,7],
+        ['WIF/USD','dogwifhat',2.45,3],['BONK/USD','Bonk',0.000034,6],['XLM/USD','Stellar',0.415,4],
+        ['ALGO/USD','Algorand',0.385,4],['VET/USD','VeChain',0.052,4],['HBAR/USD','Hedera',0.285,4],
+        ['ICP/USD','Internet Computer',11.9,2]
+      ],
+      TECH: [
+        ['NVDA','NVIDIA Corp.',142.5,2],['AAPL','Apple Inc.',248.2,2],['MSFT','Microsoft Corp.',446.8,2],
+        ['GOOGL','Alphabet Inc.',194.3,2],['AMZN','Amazon.com Inc.',226.4,2],['META','Meta Platforms',618.5,2],
+        ['TSLA','Tesla Inc.',418.2,2],['AVGO','Broadcom Inc.',232.4,2],['AMD','AMD Inc.',134.8,2],
+        ['TSM','TSMC',198.4,2],['ORCL','Oracle Corp.',176.2,2],['CRM','Salesforce Inc.',348.5,2],
+        ['ADBE','Adobe Inc.',462.1,2],['NFLX','Netflix Inc.',912.4,2],['INTC','Intel Corp.',21.4,2],
+        ['QCOM','Qualcomm Inc.',162.8,2],['TXN','Texas Instruments',192.6,2],['MU','Micron Technology',104.5,2],
+        ['AMAT','Applied Materials',174.2,2],['LRCX','Lam Research',76.4,2],['KLAC','KLA Corp.',664.2,2],
+        ['SNPS','Synopsys Inc.',518.4,2],['CDNS','Cadence Design',306.5,2],['ARM','Arm Holdings',146.8,2],
+        ['SMCI','Super Micro Computer',38.6,2],['PLTR','Palantir Tech',76.8,2],['SNOW','Snowflake Inc.',172.4,2],
+        ['CRWD','CrowdStrike',368.2,2],['PANW','Palo Alto Networks',196.5,2],['FTNT','Fortinet Inc.',98.4,2],
+        ['ZS','Zscaler Inc.',204.2,2],['NET','Cloudflare Inc.',114.2,2],['DDOG','Datadog Inc.',154.6,2],
+        ['MDB','MongoDB Inc.',268.4,2],['UBER','Uber Technologies',64.5,2],['ABNB','Airbnb Inc.',136.4,2],
+        ['DASH','DoorDash Inc.',176.8,2],['SHOP','Shopify Inc.',114.6,2],['SQ','Block Inc.',92.4,2],
+        ['COIN','Coinbase Global',312.5,2],['HOOD','Robinhood Markets',39.8,2],['RBLX','Roblox Corp.',59.8,2],
+        ['U','Unity Software',24.6,2],['APP','AppLovin Corp.',342.6,2],['MSTR','MicroStrategy',388.4,2],
+        ['DELL','Dell Technologies',124.2,2],['HPE','Hewlett Packard Ent.',21.8,2],['IBM','IBM Corp.',228.6,2]
+      ],
+      BLUECHIP: [
+        ['JPM','JPMorgan Chase',244.6,2],['BAC','Bank of America',45.8,2],['WFC','Wells Fargo',72.4,2],
+        ['GS','Goldman Sachs',586.4,2],['MS','Morgan Stanley',128.6,2],['C','Citigroup Inc.',71.2,2],
+        ['V','Visa Inc.',314.8,2],['MA','Mastercard Inc.',528.6,2],['AXP','American Express',302.4,2],
+        ['PYPL','PayPal Holdings',89.6,2],['BRK.B','Berkshire Hathaway B',464.2,2],['BLK','BlackRock Inc.',1042.5,2],
+        ['UNH','UnitedHealth Group',518.6,2],['JNJ','Johnson & Johnson',148.6,2],['LLY','Eli Lilly & Co.',794.2,2],
+        ['NVO','Novo Nordisk',108.4,2],['ABBV','AbbVie Inc.',176.4,2],['MRK','Merck & Co.',101.8,2],
+        ['PFE','Pfizer Inc.',25.8,2],['TMO','Thermo Fisher',532.4,2],['ABT','Abbott Labs',114.8,2],
+        ['DHR','Danaher Corp.',234.6,2],['ISRG','Intuitive Surgical',538.4,2],['AMGN','Amgen Inc.',272.5,2],
+        ['GILD','Gilead Sciences',92.4,2],['XOM','Exxon Mobil',112.8,2],['CVX','Chevron Corp.',154.2,2],
+        ['COP','ConocoPhillips',104.6,2],['SLB','Schlumberger',41.2,2],['EOG','EOG Resources',128.4,2],
+        ['OXY','Occidental Petroleum',48.6,2],['WMT','Walmart Inc.',94.2,2],['COST','Costco Wholesale',984.6,2],
+        ['HD','Home Depot',418.6,2],['LOW','Lowe\'s Companies',266.4,2],['TGT','Target Corp.',132.4,2],
+        ['PG','Procter & Gamble',172.4,2],['KO','Coca-Cola Co.',63.4,2],['PEP','PepsiCo Inc.',158.6,2],
+        ['MCD','McDonald\'s Corp.',296.8,2],['SBUX','Starbucks Corp.',98.4,2],['NKE','Nike Inc.',78.4,2],
+        ['DIS','Walt Disney Co.',114.8,2],['CMCSA','Comcast Corp.',41.6,2],['T','AT&T Inc.',23.4,2],
+        ['VZ','Verizon Comm.',42.8,2],['TMUS','T-Mobile US',234.6,2],['BA','Boeing Co.',168.4,2],
+        ['LMT','Lockheed Martin',508.6,2],['RTX','RTX Corp.',118.4,2],['NOC','Northrop Grumman',484.2,2],
+        ['GD','General Dynamics',272.6,2],['GE','GE Aerospace',174.6,2],['CAT','Caterpillar Inc.',386.4,2],
+        ['DE','Deere & Co.',452.8,2],['HON','Honeywell Intl.',228.4,2],['UPS','UPS Inc.',128.6,2],
+        ['FDX','FedEx Corp.',284.2,2],['F','Ford Motor Co.',10.45,2],['GM','General Motors',54.2,2],
+        ['RIVN','Rivian Automotive',14.6,2],['LCID','Lucid Group',2.45,2],['DAL','Delta Air Lines',64.8,2],
+        ['UAL','United Airlines',98.4,2],['AAL','American Airlines',17.2,2],['CCL','Carnival Corp.',25.4,2]
+      ],
+      GLOBAL: [
+        ['BABA','Alibaba Group',88.6,2],['PDD','PDD Holdings',104.2,2],['JD','JD.com Inc.',36.8,2],
+        ['BIDU','Baidu Inc.',89.4,2],['NIO','NIO Inc.',4.65,2],['XPEV','XPeng Inc.',12.8,2],
+        ['LI','Li Auto Inc.',23.4,2],['SONY','Sony Group',21.8,2],['TM','Toyota Motor',182.4,2],
+        ['HMC','Honda Motor',28.6,2],['ASML','ASML Holding',712.6,2],['SAP','SAP SE',252.6,2],
+        ['AZN','AstraZeneca',68.2,2],['SHEL','Shell plc',64.8,2],['BP','BP plc',29.4,2],
+        ['UL','Unilever plc',57.8,2],['RIO','Rio Tinto',62.4,2],['BHP','BHP Group',51.8,2],
+        ['VALE','Vale S.A.',9.45,2],['MELI','MercadoLibre',1885.4,2],['NU','Nu Holdings',12.4,2],
+        ['SE','Sea Limited',114.6,2]
+      ],
+      ETF: [
+        ['SPY','SPDR S&P 500 ETF',606.4,2],['QQQ','Invesco QQQ Trust',528.6,2],['DIA','SPDR Dow Jones ETF',442.8,2],
+        ['IWM','iShares Russell 2000',236.4,2],['VOO','Vanguard S&P 500',556.8,2],['VTI','Vanguard Total Stock',298.4,2],
+        ['TQQQ','UltraPro QQQ 3x',88.4,2],['SQQQ','UltraPro Short QQQ',28.6,2],['SOXL','Semiconductor Bull 3x',31.2,2],
+        ['SOXS','Semiconductor Bear 3x',22.8,2],['XLK','Tech Select SPDR',238.6,2],['XLF','Financial SPDR',49.8,2],
+        ['XLE','Energy SPDR',91.4,2],['XLV','Health Care SPDR',142.8,2],['XLY','Consumer Discret.',228.6,2],
+        ['XLI','Industrial SPDR',138.4,2],['ARKK','ARK Innovation ETF',62.4,2],['SMH','VanEck Semiconductor',248.6,2],
+        ['GLD','SPDR Gold Shares',246.8,2],['SLV','iShares Silver Trust',28.4,2],['USO','US Oil Fund',72.6,2],
+        ['TLT','20+ Yr Treasury ETF',91.2,2],['HYG','High Yield Bond ETF',79.6,2],['EEM','Emerging Markets ETF',43.8,2],
+        ['VEA','Developed Markets ETF',49.6,2],['IBIT','iShares Bitcoin Trust',54.8,2]
+      ],
+      FOREX: [
+        ['EUR/USD','Euro / US Dollar',1.0524,4],['GBP/USD','British Pound / USD',1.2742,4],['USD/JPY','US Dollar / Yen',151.85,2],
+        ['USD/CHF','US Dollar / Franc',0.8842,4],['AUD/USD','Australian Dollar / USD',0.6385,4],['USD/CAD','US Dollar / Canadian',1.4165,4],
+        ['NZD/USD','New Zealand / USD',0.5812,4],['EUR/GBP','Euro / British Pound',0.8258,4],['EUR/JPY','Euro / Japanese Yen',159.82,2],
+        ['GBP/JPY','Pound / Japanese Yen',193.45,2],['USD/MXN','US Dollar / Peso',20.18,4],['USD/CNH','US Dollar / Yuan',7.268,4]
+      ],
+      COMMODITIES: [
+        ['XAU/USD','Gold Spot',2682.5,2],['XAG/USD','Silver Spot',31.25,2],['WTI/USD','WTI Crude Oil',69.85,2],
+        ['BRENT/USD','Brent Crude Oil',73.42,2],['NG/USD','Natural Gas',3.28,3],['HG/USD','Copper Futures',4.24,3],
+        ['XPT/USD','Platinum Spot',942.8,2],['XPD/USD','Palladium Spot',968.4,2],['ZC/USD','Corn Futures',442.5,2],
+        ['ZW/USD','Wheat Futures',558.2,2]
+      ]
+    };
+
+    const CAT_VOL = { CRYPTO: 0.0019, TECH: 0.0014, BLUECHIP: 0.0008, GLOBAL: 0.0011, ETF: 0.0007, FOREX: 0.0003, COMMODITIES: 0.0009 };
+    const STORAGE_KEY = 'aegis_ios_v1';
+
+    // =========================================================================
+    // 3. STATE & PERSISTENCE
+    // =========================================================================
+    const state = {
+      activeTab: 'markets',
+      activeCategory: 'ALL',
+      searchQuery: '',
+      sortBy: 'GAINERS',
+      visibleLimit: 40,
+      selectedSymbol: 'BTC/USD',
+      orderSide: 'BUY',
+      orderType: 'MARKET',
+      overlays: { sma: true, ema: true, bb: false },
+      wsConnected: false,
+
+      startingBalance: 10000,
+      cash: 10000,
+      realizedPnl: 0,
+      wins: 0,
+      losses: 0,
+      watchlist: ['BTC/USD', 'ETH/USD', 'SOL/USD', 'NVDA', 'AAPL', 'TSLA', 'SPY', 'XAU/USD'],
+      positions: {},
+      pendingOrders: [],
+      tradeHistory: [],
+      aiLogs: [],
+
+      aiEngine: 'QUANT',
+      geminiModel: 'gemini-2.5-flash-lite',
+      geminiKey: '',
+      aiRunning: false,
+      aiScanning: false,
+      aiCountdown: 30,
+      shutdownTriggered: false,
+
+      markets: {},
+      wsMap: {},
+      chartMarkers: {},
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          startingBalance: state.startingBalance,
+          cash: state.cash,
+          realizedPnl: state.realizedPnl,
+          wins: state.wins,
+          losses: state.losses,
+          watchlist: state.watchlist,
+          positions: state.positions,
+          pendingOrders: state.pendingOrders,
+          tradeHistory: state.tradeHistory.slice(0, 100),
+          aiLogs: state.aiLogs.slice(0, 50),
+          aiEngine: state.aiEngine,
+          geminiModel: state.geminiModel,
+          geminiKey: state.geminiKey,
+        }));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        Object.assign(state, {
+          startingBalance: typeof d.startingBalance === 'number' ? d.startingBalance : 10000,
+          cash: typeof d.cash === 'number' ? d.cash : 10000,
+          realizedPnl: typeof d.realizedPnl === 'number' ? d.realizedPnl : 0,
+          wins: d.wins || 0,
+          losses: d.losses || 0,
+          watchlist: Array.isArray(d.watchlist) ? d.watchlist : state.watchlist,
+          positions: d.positions || {},
+          pendingOrders: Array.isArray(d.pendingOrders) ? d.pendingOrders : [],
+          tradeHistory: Array.isArray(d.tradeHistory) ? d.tradeHistory : [],
+          aiLogs: Array.isArray(d.aiLogs) ? d.aiLogs : [],
+          aiEngine: d.aiEngine || 'QUANT',
+          geminiModel: d.geminiModel || 'gemini-2.5-flash-lite',
+          geminiKey: d.geminiKey || '',
+        });
+      } catch (_) {}
+    }
+
+    function initMarkets() {
+      const now = Date.now();
+      let count = 0;
+      Object.entries(RAW_CATALOG).forEach(([cat, items]) => {
+        const vol = CAT_VOL[cat] || 0.001;
+        items.forEach(([symbol, name, basePrice, decimals]) => {
+          count++;
+          const history = [];
+          let p = basePrice * (1 + (Math.random() - 0.5) * 0.025);
+          const open = p;
+          for (let i = 79; i >= 1; i--) {
+            p = Math.max(0.0000001, p * (1 + (Math.random() - 0.499) * vol * 1.35));
+            history.push({ t: now - i * 1000, p });
+          }
+          history.push({ t: now, p });
+          if (cat === 'CRYPTO') {
+            state.wsMap[symbol.replace('/USD', 'USDT').toLowerCase()] = symbol;
+          }
+          state.markets[symbol] = {
+            symbol, name, category: cat, decimals, vol,
+            price: p, open, history, isLive: false,
+            rsi: 50, sma: p, ema: p, bbUpper: p, bbLower: p,
+          };
+          state.chartMarkers[symbol] = [];
+          computeIndicators(state.markets[symbol]);
+        });
+      });
+      document.getElementById('count-all').textContent = count;
+    }
+
+    function computeIndicators(m) {
+      const h = m.history, n = h.length;
+      if (n < 2) return;
+      const sLen = Math.min(10, n);
+      let sSum = 0;
+      for (let i = n - sLen; i < n; i++) sSum += h[i].p;
+      m.sma = sSum / sLen;
+
+      const k = 2 / (Math.min(20, n) + 1);
+      let ema = h[Math.max(0, n - 20)].p;
+      for (let i = Math.max(1, n - 19); i < n; i++) ema = h[i].p * k + ema * (1 - k);
+      m.ema = ema;
+
+      const bLen = Math.min(20, n);
+      let bSum = 0;
+      for (let i = n - bLen; i < n; i++) bSum += h[i].p;
+      const mean = bSum / bLen;
+      let sq = 0;
+      for (let i = n - bLen; i < n; i++) sq += Math.pow(h[i].p - mean, 2);
+      const sd = Math.sqrt(sq / bLen);
+      m.bbUpper = mean + 2 * sd;
+      m.bbLower = mean - 2 * sd;
+
+      const rLen = Math.min(14, n - 1);
+      let gains = 0, losses = 0;
+      for (let i = n - rLen; i < n; i++) {
+        const d = h[i].p - h[i - 1].p;
+        if (d > 0) gains += d; else losses += Math.abs(d);
+      }
+      const avgL = losses / rLen;
+      m.rsi = avgL === 0 ? 100 : 100 - (100 / (1 + (gains / rLen) / avgL));
+    }
+
+    // =========================================================================
+    // 4. BINANCE LIVE WEBSOCKET + 1s TICK SIMULATOR
+    // =========================================================================
+    function connectBinanceWS() {
+      try {
+        const ws = new WebSocket('wss://stream.binance.com:9443/ws/!miniTicker@arr');
+        ws.onopen = () => { state.wsConnected = true; updateWsUI(); };
+        ws.onmessage = (ev) => {
+          try {
+            const arr = JSON.parse(ev.data);
+            if (!Array.isArray(arr)) return;
+            const now = Date.now();
+            for (let i = 0; i < arr.length; i++) {
+              const item = arr[i];
+              const mapped = state.wsMap[item.s?.toLowerCase()];
+              if (!mapped) continue;
+              const m = state.markets[mapped];
+              const price = parseFloat(item.c);
+              const open = parseFloat(item.o);
+              if (!isNaN(price) && price > 0) {
+                if (!isNaN(open) && open > 0) m.open = open;
+                m.isLive = true;
+                pushTick(m, price, now);
+              }
+            }
+          } catch (_) {}
+        };
+        ws.onerror = () => { state.wsConnected = false; updateWsUI(); };
+        ws.onclose = () => { state.wsConnected = false; updateWsUI(); setTimeout(connectBinanceWS, 10000); };
+      } catch (_) {
+        state.wsConnected = false; updateWsUI();
+      }
+    }
+
+    function updateWsUI() {
+      const dot = document.getElementById('header-ws-dot');
+      const pill = document.getElementById('ws-feed-pill');
+      if (state.wsConnected) {
+        dot.className = 'w-2 h-2 rounded-full bg-iosGreen';
+        pill.textContent = 'Live WS';
+        pill.className = 'px-2 py-0.5 rounded-full bg-iosGreen/15 text-iosGreen font-medium';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-iosBlue';
+        pill.textContent = 'Sim Feed';
+        pill.className = 'px-2 py-0.5 rounded-full bg-iosBlue/15 text-iosBlue font-medium';
+      }
+    }
+
+    function pushTick(m, newPrice, now) {
+      m.price = newPrice;
+      m.history.push({ t: now, p: newPrice });
+      if (m.history.length > 80) {
+        m.history.shift();
+        const mks = state.chartMarkers[m.symbol];
+        for (let i = mks.length - 1; i >= 0; i--) {
+          mks[i].idx--;
+          if (mks[i].idx < 0) mks.splice(i, 1);
+        }
+      }
+      computeIndicators(m);
+    }
+
+    function simTick() {
+      const now = Date.now();
+      const list = Object.values(state.markets);
+      for (let i = 0; i < list.length; i++) {
+        const m = list[i];
+        if (m.isLive && state.wsConnected) continue;
+        const z = (Math.random() + Math.random() + Math.random() - 1.5) * 1.15;
+        pushTick(m, Math.max(0.0000001, m.price * Math.exp(z * m.vol)), now);
+      }
+      checkOrdersAndTpSl();
+      checkGuardrails();
+      renderLiveTick();
+    }
+
+    // =========================================================================
+    // 5. PAPER TRADING ENGINE
+    // =========================================================================
+    function fmtPrice(v, dec = 2) {
+      if (v < 0.001) return v.toFixed(7);
+      if (v < 0.1) return v.toFixed(5);
+      return v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+    function fmtUsd(v, sign = false) {
+      const s = v > 0 && sign ? '+' : (v < 0 ? '-' : '');
+      return `${s}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function getMetrics() {
+      let posVal = 0, unrealized = 0;
+      Object.entries(state.positions).forEach(([sym, p]) => {
+        const m = state.markets[sym];
+        if (!m) return;
+        posVal += p.qty * m.price;
+        unrealized += (m.price - p.avgEntry) * p.qty;
+      });
+      const equity = state.cash + posVal;
+      const totalPnl = equity - state.startingBalance;
+      const totalPnlPct = state.startingBalance > 0 ? (totalPnl / state.startingBalance) * 100 : 0;
+      return { equity, unrealized, totalPnl, totalPnlPct };
+    }
+
+    function executeBuy(symbol, notional, source = 'MANUAL', tpPct = null, slPct = null) {
+      const m = state.markets[symbol];
+      if (!m) return false;
+      const amt = Math.min(notional, state.cash);
+      if (amt < 5) {
+        if (source === 'MANUAL') showToast('Insufficient cash for Buy order.', 'loss');
+        return false;
+      }
+      const qty = amt / m.price;
+      state.cash -= amt;
+      if (state.positions[symbol]) {
+        const p = state.positions[symbol];
+        p.avgEntry = (p.qty * p.avgEntry + amt) / (p.qty + qty);
+        p.qty += qty;
+        if (tpPct) p.tpPct = tpPct;
+        if (slPct) p.slPct = slPct;
+      } else {
+        state.positions[symbol] = { qty, avgEntry: m.price, tpPct, slPct };
+      }
+      state.tradeHistory.unshift({
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        source, side: 'BUY', symbol, price: m.price, notional: amt, pnl: null
+      });
+      state.chartMarkers[symbol].push({ idx: m.history.length - 1, side: 'BUY', price: m.price });
+      saveState();
+      showToast(`${source}: Bought ${symbol} (${fmtUsd(amt)})`, 'gain');
+      renderAll();
+      return true;
+    }
+
+    function executeSell(symbol, notional = null, source = 'MANUAL') {
+      const p = state.positions[symbol];
+      const m = state.markets[symbol];
+      if (!p || !m) {
+        if (source === 'MANUAL') showToast(`No open ${symbol} position to sell.`, 'loss');
+        return false;
+      }
+      const fullVal = p.qty * m.price;
+      const sellVal = notional === null ? fullVal : Math.min(notional, fullVal);
+      const sellQty = sellVal / m.price;
+      const pnl = (m.price - p.avgEntry) * sellQty;
+      state.cash += sellVal;
+      state.realizedPnl += pnl;
+      if (pnl >= 0) state.wins++; else state.losses++;
+      if (sellQty >= p.qty * 0.999) delete state.positions[symbol];
+      else p.qty -= sellQty;
+
+      state.tradeHistory.unshift({
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        source, side: 'SELL', symbol, price: m.price, notional: sellVal, pnl
+      });
+      state.chartMarkers[symbol].push({ idx: m.history.length - 1, side: 'SELL', price: m.price });
+      saveState();
+      showToast(`${source}: Sold ${symbol} (${fmtUsd(pnl, true)})`, pnl >= 0 ? 'gain' : 'loss');
+      renderAll();
+      return true;
+    }
+
+    function checkOrdersAndTpSl() {
+      Object.entries(state.positions).forEach(([sym, p]) => {
+        const m = state.markets[sym];
+        if (!m) return;
+        const pct = ((m.price - p.avgEntry) / p.avgEntry) * 100;
+        if (p.tpPct && pct >= p.tpPct) executeSell(sym, null, 'TP-EXIT');
+        else if (p.slPct && pct <= -p.slPct) executeSell(sym, null, 'SL-EXIT');
+      });
+      for (let i = state.pendingOrders.length - 1; i >= 0; i--) {
+        const o = state.pendingOrders[i];
+        const m = state.markets[o.symbol];
+        if (!m) continue;
+        let hit = false;
+        if (o.type === 'LIMIT') {
+          if (o.side === 'BUY' && m.price <= o.triggerPrice) hit = true;
+          if (o.side === 'SELL' && m.price >= o.triggerPrice) hit = true;
+        } else {
+          if (o.side === 'BUY' && m.price >= o.triggerPrice) hit = true;
+          if (o.side === 'SELL' && m.price <= o.triggerPrice) hit = true;
+        }
+        if (hit) {
+          state.pendingOrders.splice(i, 1);
+          if (o.side === 'BUY') executeBuy(o.symbol, o.notional, o.type);
+          else executeSell(o.symbol, o.notional, o.type);
+        }
+      }
+    }
+
+    function checkGuardrails() {
+      if (state.shutdownTriggered) return;
+      const { totalPnl } = getMetrics();
+      const goal = parseFloat(document.getElementById('ai-profit-goal').value) || 500;
+      const maxLoss = Math.abs(parseFloat(document.getElementById('ai-max-loss').value) || 250);
+      if (totalPnl >= goal) triggerShutdown('GOAL', `Profit Goal Reached (${fmtUsd(totalPnl, true)})! Liquidated & AI paused.`);
+      else if (totalPnl <= -maxLoss) triggerShutdown('KILL', `Kill Switch Hit (${fmtUsd(totalPnl)})! Capital protected & AI paused.`);
+    }
+
+    function triggerShutdown(type, msg) {
+      state.shutdownTriggered = true;
+      setAiRunning(false);
+      Object.keys(state.positions).forEach(s => executeSell(s, null, 'GUARDRAIL'));
+      const b = document.getElementById('guardrail-banner');
+      document.getElementById('guardrail-banner-msg').textContent = msg;
+      b.className = `px-3.5 py-2.5 text-xs font-medium flex items-center justify-between gap-2 shrink-0 ios-hairline-b ${
+        type === 'GOAL' ? 'bg-iosGreen/20 text-iosGreen' : 'bg-iosRed/20 text-iosRed'
+      }`;
+      b.classList.remove('hidden');
+      showToast(msg, type === 'GOAL' ? 'gain' : 'loss');
+    }
+
+    function resetSandbox(val) {
+      const start = Math.max(100, Math.min(100000000, val));
+      setAiRunning(false);
+      state.startingBalance = start;
+      state.cash = start;
+      state.realizedPnl = 0;
+      state.wins = 0;
+      state.losses = 0;
+      state.positions = {};
+      state.pendingOrders = [];
+      state.tradeHistory = [];
+      state.aiLogs = [];
+      state.shutdownTriggered = false;
+      Object.keys(state.chartMarkers).forEach(k => state.chartMarkers[k] = []);
+      document.getElementById('guardrail-banner').classList.add('hidden');
+      document.getElementById('sheet-start-input').value = start;
+      saveState();
+      renderAll();
+      showToast(`Sandbox reset to ${fmtUsd(start)}`, 'info');
+    }
+
+    function adjustCash(delta) {
+      if (delta < 0 && Math.abs(delta) > state.cash) {
+        showToast('Cannot withdraw more than available cash.', 'loss');
+        return;
+      }
+      state.cash += delta;
+      state.startingBalance = Math.max(100, state.startingBalance + delta);
+      saveState();
+      renderAll();
+      showToast(`${delta > 0 ? 'Deposited' : 'Withdrew'} ${fmtUsd(Math.abs(delta))}`, delta > 0 ? 'gain' : 'info');
+    }
+
+    // =========================================================================
+    // 6. AI AUTOPILOT (BUILT-IN QUANT + GEMINI AI)
+    // =========================================================================
+    let aiTimer = null;
+
+    function getScopedMarkets() {
+      const scope = document.getElementById('ai-scope').value;
+      const all = Object.values(state.markets);
+      if (scope === 'WATCHLIST') return all.filter(m => state.watchlist.includes(m.symbol));
+      if (scope === 'CRYPTO') return all.filter(m => m.category === 'CRYPTO');
+      if (scope === 'STOCKS') return all.filter(m => m.category === 'TECH' || m.category === 'BLUECHIP' || m.category === 'GLOBAL');
+      return all;
+    }
+
+    function runQuantEngine(candidates, style) {
+      let best = null, bestScore = -999;
+      candidates.forEach(m => {
+        const pct = ((m.price - m.open) / m.open) * 100;
+        const cross = (m.sma > m.ema ? 1.4 : -0.8) + (m.price > m.sma ? 1.2 : -0.8);
+        let score = 0;
+        if (style === 'MOMENTUM') score = pct * 9 + cross + (m.rsi > 48 && m.rsi < 72 ? 1.5 : -0.8);
+        else if (style === 'MEAN_REV') score = (m.rsi < 35 ? 4.5 : (m.rsi < 45 ? 1.8 : -1.5)) + (m.price < m.bbLower ? 2.5 : 0);
+        else score = pct * 5 + cross + (m.rsi > 42 && m.rsi < 68 ? 1.5 : -0.8);
+        if (score > bestScore) { bestScore = score; best = m; }
+      });
+      if (best && bestScore > 1.2) {
+        return {
+          action: 'BUY',
+          target_symbol: best.symbol,
+          confidence: parseFloat(Math.min(0.94, Math.max(0.68, 0.70 + bestScore * 0.035)).toFixed(2)),
+          reasoning: `${best.symbol} leads ${style.toLowerCase()} score (${((best.price - best.open) / best.open * 100).toFixed(2)}%, RSI ${best.rsi.toFixed(0)}).`
+        };
+      }
+      return {
+        action: Object.keys(state.positions).length ? 'HOLD' : 'CASH',
+        target_symbol: 'NONE',
+        confidence: 0.74,
+        reasoning: 'Mixed signals across scoped assets; preserving capital.'
+      };
+    }
+
+    async function callGemini(candidates, style) {
+      const key = state.geminiKey.trim();
+      const model = state.geminiModel || 'gemini-2.5-flash-lite';
+      if (!key) {
+        showToast('No Gemini API key — using Built-in Quant.', 'info');
+        return { decision: runQuantEngine(candidates, style), label: 'Quant' };
+      }
+      const top15 = [...candidates].sort((a, b) => Math.abs((b.price - b.open) / b.open) - Math.abs((a.price - a.open) / a.open)).slice(0, 15);
+      const syms = top15.map(m => m.symbol);
+      const snap = top15.map(m => `${m.symbol}: $${fmtPrice(m.price, m.decimals)} (${(((m.price - m.open) / m.open) * 100).toFixed(2)}%) RSI:${m.rsi.toFixed(0)}`).join('\n');
+      const prompt = `Style: ${style}\nHoldings: ${Object.keys(state.positions).join(',') || 'CASH'}\nSnapshot:\n${snap}\nReturn JSON: {action: BUY|HOLD|CASH, target_symbol: one of ${syms.join(',')} or NONE, confidence: 0-1, reasoning: short 1-sentence}.`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  action: { type: 'STRING', enum: ['BUY', 'HOLD', 'CASH'] },
+                  target_symbol: { type: 'STRING' },
+                  confidence: { type: 'NUMBER' },
+                  reasoning: { type: 'STRING' }
+                },
+                required: ['action', 'target_symbol', 'confidence', 'reasoning']
+              }
+            }
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!txt) throw new Error('Empty');
+        return { decision: JSON.parse(txt), label: model };
+      } catch (e) {
+        showToast(`Gemini fallback (${e.message})`, 'info');
+        return { decision: runQuantEngine(candidates, style), label: 'Quant Fallback' };
+      }
+    }
+
+    async function runAiScan() {
+      if (state.aiScanning || state.shutdownTriggered) return;
+      state.aiScanning = true;
+      updateAiUI();
+
+      const cands = getScopedMarkets();
+      const style = document.getElementById('ai-strategy').value;
+      const { decision, label } = state.aiEngine === 'GEMINI'
+        ? await callGemini(cands, style)
+        : { decision: runQuantEngine(cands, style), label: 'Quant Engine' };
+
+      const minConf = (parseInt(document.getElementById('ai-min-conf').value, 10) || 70) / 100;
+      let status = 'EXECUTED';
+      if (decision.confidence < minConf) {
+        status = 'VETOED';
+      } else if (decision.action === 'BUY' && state.markets[decision.target_symbol]) {
+        const { equity } = getMetrics();
+        executeBuy(decision.target_symbol, Math.min(state.cash, equity * 0.25), 'AI');
+      } else if (decision.action === 'CASH') {
+        Object.keys(state.positions).forEach(s => executeSell(s, null, 'AI'));
+      }
+
+      state.aiLogs.unshift({
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        label, status, ...decision
+      });
+      saveState();
+      state.aiScanning = false;
+      updateAiUI();
+      renderAiLog();
+    }
+
+    function setAiRunning(run) {
+      if (run && state.shutdownTriggered) {
+        showToast('Dismiss guardrail banner or reset sandbox first.', 'loss');
+        return;
+      }
+      state.aiRunning = run;
+      clearInterval(aiTimer);
+      if (run) {
+        const iv = parseInt(document.getElementById('ai-interval').value, 10) || 30;
+        state.aiCountdown = iv;
+        runAiScan();
+        aiTimer = setInterval(() => {
+          state.aiCountdown--;
+          document.getElementById('ai-countdown').textContent = `${state.aiCountdown}s`;
+          if (state.aiCountdown <= 0) {
+            state.aiCountdown = parseInt(document.getElementById('ai-interval').value, 10) || 30;
+            runAiScan();
+          }
+        }, 1000);
+      } else {
+        document.getElementById('ai-countdown').textContent = '—';
+      }
+      updateAiUI();
+    }
+
+    function updateAiUI() {
+      document.getElementById('ai-master-toggle').setAttribute('aria-checked', String(state.aiRunning));
+      document.getElementById('nav-ai-dot').classList.toggle('hidden', !state.aiRunning);
+      const b = document.getElementById('ai-status-badge');
+      const sub = document.getElementById('header-sub');
+      if (state.aiScanning) {
+        b.textContent = 'Scanning'; b.className = 'text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-iosBlue/20 text-iosBlue';
+        sub.textContent = '220+ Markets • AI Scanning';
+      } else if (state.aiRunning) {
+        b.textContent = 'Active'; b.className = 'text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-iosGreen/20 text-iosGreen';
+        sub.textContent = '220+ Markets • AI Active';
+      } else {
+        b.textContent = 'Standby'; b.className = 'text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-iosElevated text-iosGray';
+        sub.textContent = '220+ Markets • Standby';
+      }
+    }
+
+    // =========================================================================
+    // 7. RETINA TOUCH-FIRST CANVAS CHART
+    // =========================================================================
+    const canvas = document.getElementById('ios-chart');
+    const ctx = canvas.getContext('2d');
+    let pointerX = null;
+
+    function resizeChart() {
+      const wrap = document.getElementById('chart-wrapper');
+      if (!wrap || !wrap.clientWidth) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = wrap.clientWidth * dpr;
+      canvas.height = wrap.clientHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawChart();
+    }
+
+    function drawChart() {
+      if (state.activeTab !== 'trade') return;
+      const wrap = document.getElementById('chart-wrapper');
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      if (!w || !h) return;
+      const m = state.markets[state.selectedSymbol];
+      if (!m || m.history.length < 2) return;
+      const hist = m.history;
+      ctx.clearRect(0, 0, w, h);
+
+      const padT = 12, padB = 16, padL = 6, padR = 58;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      let minP = Infinity, maxP = -Infinity;
+      hist.forEach(pt => { if (pt.p < minP) minP = pt.p; if (pt.p > maxP) maxP = pt.p; });
+      const rng = maxP - minP || m.price * 0.002;
+      minP -= rng * 0.14; maxP += rng * 0.14;
+
+      const gx = i => padL + (i / (hist.length - 1)) * plotW;
+      const gy = p => padT + (1 - (p - minP) / (maxP - minP)) * plotH;
+
+      // Grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 0.5;
+      ctx.font = '10px -apple-system, sans-serif';
+      ctx.fillStyle = '#8E8E93';
+      for (let i = 0; i <= 3; i++) {
+        const y = padT + (i / 3) * plotH;
+        const val = maxP - (i / 3) * (maxP - minP);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillText(fmtPrice(val, m.decimals), w - padR + 5, y + 3);
+      }
+
+      // Bollinger Bands
+      if (state.overlays.bb) {
+        const ups = [], lows = [];
+        for (let i = 0; i < hist.length; i++) {
+          const s = Math.max(0, i - 19);
+          let sum = 0;
+          for (let j = s; j <= i; j++) sum += hist[j].p;
+          const mean = sum / (i - s + 1);
+          let sq = 0;
+          for (let j = s; j <= i; j++) sq += Math.pow(hist[j].p - mean, 2);
+          const sd = Math.sqrt(sq / (i - s + 1));
+          ups.push({ x: gx(i), y: gy(mean + 2 * sd) });
+          lows.push({ x: gx(i), y: gy(mean - 2 * sd) });
+        }
+        ctx.beginPath();
+        ups.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+        for (let i = lows.length - 1; i >= 0; i--) ctx.lineTo(lows[i].x, lows[i].y);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(10, 132, 255, 0.1)';
+        ctx.fill();
+      }
+
+      // Area Gradient
+      const isUp = m.price >= m.open;
+      const lineColor = isUp ? '#30D158' : '#FF453A';
+      const grad = ctx.createLinearGradient(0, padT, 0, h - padB);
+      grad.addColorStop(0, isUp ? 'rgba(48, 209, 88, 0.25)' : 'rgba(255, 69, 58, 0.25)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.beginPath();
+      hist.forEach((pt, i) => i === 0 ? ctx.moveTo(gx(i), gy(pt.p)) : ctx.lineTo(gx(i), gy(pt.p)));
+      ctx.lineTo(gx(hist.length - 1), h - padB);
+      ctx.lineTo(gx(0), h - padB);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // SMA(10)
+      if (state.overlays.sma) {
+        ctx.beginPath(); ctx.strokeStyle = '#FF9F0A'; ctx.lineWidth = 1.3;
+        for (let i = 0; i < hist.length; i++) {
+          const s = Math.max(0, i - 9); let sum = 0;
+          for (let j = s; j <= i; j++) sum += hist[j].p;
+          const x = gx(i), y = gy(sum / (i - s + 1));
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // EMA(20)
+      if (state.overlays.ema) {
+        ctx.beginPath(); ctx.strokeStyle = '#BF5AF2'; ctx.lineWidth = 1.3;
+        let ema = hist[0].p; const k = 2 / 21;
+        for (let i = 0; i < hist.length; i++) {
+          ema = i === 0 ? hist[0].p : hist[i].p * k + ema * (1 - k);
+          const x = gx(i), y = gy(ema);
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // Price Line
+      ctx.beginPath(); ctx.strokeStyle = lineColor; ctx.lineWidth = 2.2;
+      hist.forEach((pt, i) => i === 0 ? ctx.moveTo(gx(i), gy(pt.p)) : ctx.lineTo(gx(i), gy(pt.p)));
+      ctx.stroke();
+
+      // Execution Markers
+      (state.chartMarkers[m.symbol] || []).forEach(mk => {
+        if (mk.idx < 0 || mk.idx >= hist.length) return;
+        const x = gx(mk.idx), y = gy(mk.price);
+        ctx.fillStyle = mk.side === 'BUY' ? '#30D158' : '#FF453A';
+        ctx.beginPath();
+        if (mk.side === 'BUY') { ctx.moveTo(x, y - 7); ctx.lineTo(x - 5, y + 3); ctx.lineTo(x + 5, y + 3); }
+        else { ctx.moveTo(x, y + 7); ctx.lineTo(x - 5, y - 3); ctx.lineTo(x + 5, y - 3); }
+        ctx.closePath(); ctx.fill();
+      });
+
+      // Scrubbing Crosshair
+      const tip = document.getElementById('chart-tooltip');
+      if (pointerX !== null && pointerX >= padL && pointerX <= w - padR) {
+        const idx = Math.round(((pointerX - padL) / plotW) * (hist.length - 1));
+        if (idx >= 0 && idx < hist.length) {
+          const pt = hist[idx];
+          const x = gx(idx), y = gy(pt.p);
+          ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+          tip.classList.remove('hidden');
+          tip.innerHTML = `<strong class="text-white">$${fmtPrice(pt.p, m.decimals)}</strong> <span class="text-iosGray ml-1">${new Date(pt.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>`;
+        }
+      } else {
+        tip.classList.add('hidden');
+      }
+    }
+
+    const onPtr = x => { const r = canvas.getBoundingClientRect(); pointerX = x - r.left; drawChart(); };
+    canvas.addEventListener('mousemove', e => onPtr(e.clientX));
+    canvas.addEventListener('mouseleave', () => { pointerX = null; drawChart(); });
+    canvas.addEventListener('touchstart', e => { if (e.touches[0]) { e.preventDefault(); onPtr(e.touches[0].clientX); } }, { passive: false });
+    canvas.addEventListener('touchmove', e => { if (e.touches[0]) { e.preventDefault(); onPtr(e.touches[0].clientX); } }, { passive: false });
+    canvas.addEventListener('touchend', () => { pointerX = null; drawChart(); });
+
+    // =========================================================================
+    // 8. UI RENDERING
+    // =========================================================================
+    const TICKER_SYMS = ['BTC/USD','ETH/USD','SOL/USD','NVDA','AAPL','TSLA','SPY','QQQ','XAU/USD','EUR/USD'];
+
+    function buildTicker() {
+      const track = document.getElementById('ticker-track');
+      const html = TICKER_SYMS.map(sym => {
+        const m = state.markets[sym];
+        const k = sym.replace(/[^a-zA-Z0-9]/g, '_');
+        return `<button onclick="openTrade('${sym}')" class="flex items-center gap-1.5 text-xs tabular-nums">
+          <span class="font-semibold text-white">${sym}</span>
+          <span class="tk-p-${k} text-white/80">$${fmtPrice(m.price, m.decimals)}</span>
+          <span class="tk-c-${k} text-iosGreen font-medium">+0.00%</span>
+        </button>`;
+      }).join('<span class="text-white/15">&bull;</span>');
+      track.innerHTML = html + '<span class="text-white/15">&bull;</span>' + html;
+    }
+
+    function sparkSvg(history, isUp) {
+      const pts = history.slice(-16);
+      let min = Infinity, max = -Infinity;
+      pts.forEach(p => { if (p.p < min) min = p.p; if (p.p > max) max = p.p; });
+      const rng = max - min || 1;
+      const coords = pts.map((p, i) => `${((i / (pts.length - 1)) * 46).toFixed(1)},${(18 - ((p.p - min) / rng) * 16).toFixed(1)}`).join(' ');
+      return `<svg width="46" height="20"><polyline fill="none" stroke="${isUp ? '#30D158' : '#FF453A'}" stroke-width="1.8" stroke-linecap="round" points="${coords}" /></svg>`;
+    }
+
+    function renderMarketsList() {
+      const q = state.searchQuery.trim().toLowerCase();
+      let list = Object.values(state.markets).filter(m => {
+        if (state.activeCategory === 'WATCHLIST' && !state.watchlist.includes(m.symbol)) return false;
+        else if (state.activeCategory !== 'ALL' && state.activeCategory !== 'WATCHLIST' && m.category !== state.activeCategory) return false;
+        if (q && !m.symbol.toLowerCase().includes(q) && !m.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      list.sort((a, b) => {
+        const pa = (a.price - a.open) / a.open, pb = (b.price - b.open) / b.open;
+        if (state.sortBy === 'GAINERS') return pb - pa;
+        if (state.sortBy === 'LOSERS') return pa - pb;
+        if (state.sortBy === 'PRICE_DESC') return b.price - a.price;
+        return a.symbol.localeCompare(b.symbol);
+      });
+
+      const slice = list.slice(0, state.visibleLimit);
+      document.getElementById('market-showing-count').textContent = `Showing ${slice.length} of ${list.length}`;
+      const loadBtn = document.getElementById('btn-load-more');
+      loadBtn.classList.toggle('hidden', list.length <= slice.length);
+      loadBtn.textContent = `Load More (${list.length - slice.length} remaining)`;
+
+      const box = document.getElementById('markets-list');
+      if (!slice.length) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-iosGray">No assets match your search.</div>`;
+        return;
+      }
+      box.innerHTML = slice.map(m => {
+        const pct = ((m.price - m.open) / m.open) * 100;
+        const isUp = pct >= 0;
+        const starred = state.watchlist.includes(m.symbol);
+        return `
+          <div class="px-3.5 py-3 flex items-center justify-between gap-2 active:bg-iosElevated transition">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer" onclick="openTrade('${m.symbol}')">
+              <button onclick="event.stopPropagation(); toggleWatchlist('${m.symbol}')" class="text-lg leading-none ${starred ? 'text-iosOrange' : 'text-iosGray/40'}">${starred ? '★' : '☆'}</button>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[15px] font-semibold text-white">${m.symbol}</span>
+                  ${m.isLive ? '<span class="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-iosGreen/15 text-iosGreen">LIVE</span>' : ''}
+                </div>
+                <div class="text-xs text-iosGray truncate">${m.name}</div>
+              </div>
+            </div>
+            <div class="shrink-0 cursor-pointer" onclick="openTrade('${m.symbol}')">${sparkSvg(m.history, isUp)}</div>
+            <div class="text-right tabular-nums cursor-pointer shrink-0 min-w-[76px]" onclick="openTrade('${m.symbol}')">
+              <div class="text-[14px] font-semibold text-white">$${fmtPrice(m.price, m.decimals)}</div>
+              <div class="inline-block text-[11px] font-semibold px-1.5 py-0.5 rounded-md mt-0.5 ${isUp ? 'bg-iosGreen text-black' : 'bg-iosRed text-white'}">
+                ${isUp ? '+' : ''}${pct.toFixed(2)}%
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTradeTab() {
+      const m = state.markets[state.selectedSymbol];
+      if (!m) return;
+      const pct = ((m.price - m.open) / m.open) * 100;
+      const isUp = pct >= 0;
+      document.getElementById('trade-symbol').textContent = m.symbol;
+      document.getElementById('trade-name').textContent = m.name;
+      document.getElementById('trade-price').textContent = `$${fmtPrice(m.price, m.decimals)}`;
+      const pEl = document.getElementById('trade-pct');
+      pEl.textContent = `${isUp ? '+' : ''}${pct.toFixed(2)}%`;
+      pEl.className = `text-xs font-semibold ${isUp ? 'text-iosGreen' : 'text-iosRed'}`;
+
+      const lb = document.getElementById('trade-live-badge');
+      lb.textContent = m.isLive ? 'LIVE WS' : 'SIM';
+      lb.className = `text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${m.isLive ? 'bg-iosGreen/15 text-iosGreen' : 'bg-iosElevated text-iosGray'}`;
+
+      const star = document.getElementById('btn-trade-star');
+      const starred = state.watchlist.includes(m.symbol);
+      star.textContent = starred ? '★' : '☆';
+      star.className = `text-xl leading-none px-1 ${starred ? 'text-iosOrange' : 'text-iosGray'}`;
+
+      document.getElementById('ind-rsi').textContent = m.rsi.toFixed(1);
+      document.getElementById('ind-sma').textContent = fmtPrice(m.sma, m.decimals);
+      document.getElementById('ind-ema').textContent = fmtPrice(m.ema, m.decimals);
+
+      document.getElementById('trade-avail-cash').textContent = fmtUsd(state.cash);
+      const pos = state.positions[m.symbol];
+      document.getElementById('trade-pos-info').textContent = pos ? `Held: ${pos.qty.toFixed(4)} (${fmtUsd(pos.qty * m.price)})` : 'Held: 0.0000';
+      const amt = parseFloat(document.getElementById('trade-amount').value) || 0;
+      document.getElementById('trade-est-qty').textContent = m.price > 0 ? (amt / m.price).toFixed(4) : '0.0000';
+
+      updateOrderButton();
+      drawChart();
+    }
+
+    function updateOrderButton() {
+      const btn = document.getElementById('btn-submit-order');
+      const sym = state.selectedSymbol;
+      const typePrefix = state.orderType === 'MARKET' ? '' : (state.orderType === 'LIMIT' ? 'Limit ' : 'Stop ');
+      btn.textContent = `${typePrefix}${state.orderSide === 'BUY' ? 'Buy' : 'Sell'} ${sym}`;
+      btn.className = `ios-press w-full py-3.5 rounded-2xl font-bold text-base ${
+        state.orderSide === 'BUY' ? 'bg-iosGreen text-black' : 'bg-iosRed text-white'
+      }`;
+      document.getElementById('tpsl-wrap').classList.toggle('hidden', !(state.orderSide === 'BUY' && state.orderType === 'MARKET'));
+    }
+
+    function renderAiLog() {
+      const box = document.getElementById('ai-decision-log');
+      document.getElementById('ai-log-count').textContent = `${state.aiLogs.length} verdicts`;
+      if (!state.aiLogs.length) {
+        box.innerHTML = `<div class="bg-iosCard rounded-2xl p-5 text-center text-xs text-iosGray">Toggle AI Autopilot ON or tap Scan Now.</div>`;
+        return;
+      }
+      box.innerHTML = state.aiLogs.map(l => `
+        <div class="bg-iosCard rounded-2xl p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold ${l.action === 'BUY' ? 'text-iosGreen' : (l.action === 'CASH' ? 'text-iosRed' : 'text-iosBlue')}">${l.action} ${l.target_symbol !== 'NONE' ? l.target_symbol : ''}</span>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${l.status === 'EXECUTED' ? 'bg-iosGreen/15 text-iosGreen' : 'bg-iosOrange/15 text-iosOrange'}">${l.status}</span>
+            </div>
+            <span class="text-iosGray tabular-nums">${l.time}</span>
+          </div>
+          <p class="text-xs text-white/85 leading-relaxed">${l.reasoning}</p>
+          <div class="flex justify-between text-[11px] text-iosGray pt-0.5">
+            <span>${l.label}</span>
+            <span class="text-iosBlue font-semibold tabular-nums">Conf: ${(l.confidence * 100).toFixed(0)}%</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderPortfolio() {
+      const { equity, unrealized, totalPnl, totalPnlPct } = getMetrics();
+      document.getElementById('port-equity').textContent = fmtUsd(equity);
+      const ret = document.getElementById('port-return');
+      ret.textContent = `${fmtUsd(totalPnl, true)} (${totalPnlPct >= 0 ? '+' : ''}${totalPnlPct.toFixed(2)}%) from ${fmtUsd(state.startingBalance)}`;
+      ret.className = `text-xs font-semibold tabular-nums mt-0.5 ${totalPnl > 0 ? 'text-iosGreen' : (totalPnl < 0 ? 'text-iosRed' : 'text-iosGray')}`;
+
+      document.getElementById('port-cash').textContent = fmtUsd(state.cash);
+      const un = document.getElementById('port-unrealized');
+      un.textContent = fmtUsd(unrealized, true);
+      un.className = `font-semibold mt-0.5 ${unrealized > 0 ? 'text-iosGreen' : (unrealized < 0 ? 'text-iosRed' : 'text-iosGray')}`;
+      const re = document.getElementById('port-realized');
+      re.textContent = fmtUsd(state.realizedPnl, true);
+      re.className = `font-semibold mt-0.5 ${state.realizedPnl > 0 ? 'text-iosGreen' : (state.realizedPnl < 0 ? 'text-iosRed' : 'text-iosGray')}`;
+
+      const closed = state.wins + state.losses;
+      document.getElementById('port-winrate').textContent = closed ? `Win Rate: ${((state.wins / closed) * 100).toFixed(0)}%` : 'Win Rate: —';
+
+      const entries = Object.entries(state.positions);
+      document.getElementById('port-pos-count').textContent = entries.length;
+      document.getElementById('port-positions-list').innerHTML = !entries.length
+        ? `<div class="bg-iosCard rounded-2xl p-4 text-center text-xs text-iosGray">No open positions.</div>`
+        : entries.map(([sym, p]) => {
+            const m = state.markets[sym];
+            const val = p.qty * m.price;
+            const pnl = (m.price - p.avgEntry) * p.qty;
+            const pct = ((m.price - p.avgEntry) / p.avgEntry) * 100;
+            return `
+              <div class="bg-iosCard rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div onclick="openTrade('${sym}')" class="cursor-pointer">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-sm font-bold text-white">${sym}</span>
+                      ${p.tpPct ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-iosGreen/15 text-iosGreen">TP +${p.tpPct}%</span>` : ''}
+                      ${p.slPct ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-iosRed/15 text-iosRed">SL -${p.slPct}%</span>` : ''}
+                    </div>
+                    <div class="text-xs text-iosGray tabular-nums">${p.qty.toFixed(4)} @ $${fmtPrice(p.avgEntry, m.decimals)}</div>
+                  </div>
+                  <div class="text-right tabular-nums">
+                    <div class="text-sm font-bold text-white">${fmtUsd(val)}</div>
+                    <div class="text-xs font-semibold ${pnl >= 0 ? 'text-iosGreen' : 'text-iosRed'}">${fmtUsd(pnl, true)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)</div>
+                  </div>
+                </div>
+                <button onclick="executeSell('${sym}', null, 'MANUAL')" class="ios-press w-full py-2 rounded-xl bg-iosRed/15 text-iosRed text-xs font-semibold">Close Position</button>
+              </div>
+            `;
+          }).join('');
+
+      document.getElementById('port-pending-count').textContent = state.pendingOrders.length;
+      document.getElementById('port-pending-list').innerHTML = !state.pendingOrders.length
+        ? `<div class="bg-iosCard rounded-2xl p-4 text-center text-xs text-iosGray">No pending orders.</div>`
+        : state.pendingOrders.map(o => `
+            <div class="bg-iosCard rounded-2xl px-3.5 py-3 flex items-center justify-between text-xs">
+              <div>
+                <span class="font-bold ${o.side === 'BUY' ? 'text-iosGreen' : 'text-iosRed'}">${o.type} ${o.side}</span>
+                <span class="font-bold text-white ml-1">${o.symbol}</span>
+                <div class="text-iosGray tabular-nums mt-0.5">Trigger: $${fmtPrice(o.triggerPrice, state.markets[o.symbol]?.decimals || 2)} &bull; ${fmtUsd(o.notional)}</div>
+              </div>
+              <button onclick="cancelPending('${o.id}')" class="px-3 py-1.5 rounded-full bg-iosElevated text-iosRed font-semibold">Cancel</button>
+            </div>
+          `).join('');
+
+      document.getElementById('port-hist-count').textContent = state.tradeHistory.length;
+      document.getElementById('port-history-list').innerHTML = !state.tradeHistory.length
+        ? `<div class="bg-iosCard rounded-2xl p-4 text-center text-xs text-iosGray">No executed trades yet.</div>`
+        : state.tradeHistory.slice(0, 25).map(t => `
+            <div class="bg-iosCard rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs tabular-nums">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold ${t.side === 'BUY' ? 'text-iosGreen' : 'text-iosRed'}">${t.side}</span>
+                  <span class="font-semibold text-white">${t.symbol}</span>
+                  <span class="text-[10px] px-1.5 rounded bg-iosElevated text-iosGray">${t.source}</span>
+                </div>
+                <div class="text-[11px] text-iosGray">${t.time} &bull; $${fmtPrice(t.price, state.markets[t.symbol]?.decimals || 2)}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-white font-medium">${fmtUsd(t.notional)}</div>
+                ${t.pnl !== null ? `<div class="font-semibold ${t.pnl >= 0 ? 'text-iosGreen' : 'text-iosRed'}">${fmtUsd(t.pnl, true)}</div>` : ''}
+              </div>
+            </div>
+          `).join('');
+    }
+
+    function renderLiveTick() {
+      const { equity, totalPnl, totalPnlPct } = getMetrics();
+      document.getElementById('header-equity').textContent = fmtUsd(equity);
+      const hp = document.getElementById('header-pnl');
+      hp.textContent = `${fmtUsd(totalPnl, true)} (${totalPnlPct >= 0 ? '+' : ''}${totalPnlPct.toFixed(2)}%)`;
+      hp.className = `text-[11px] font-semibold tabular-nums leading-tight ${totalPnl > 0 ? 'text-iosGreen' : (totalPnl < 0 ? 'text-iosRed' : 'text-iosGray')}`;
+
+      TICKER_SYMS.forEach(sym => {
+        const m = state.markets[sym];
+        const k = sym.replace(/[^a-zA-Z0-9]/g, '_');
+        const pct = ((m.price - m.open) / m.open) * 100;
+        document.querySelectorAll(`.tk-p-${k}`).forEach(el => el.textContent = `$${fmtPrice(m.price, m.decimals)}`);
+        document.querySelectorAll(`.tk-c-${k}`).forEach(el => {
+          el.textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
+          el.className = `tk-c-${k} font-medium ${pct >= 0 ? 'text-iosGreen' : 'text-iosRed'}`;
+        });
+      });
+
+      const goal = parseFloat(document.getElementById('ai-profit-goal').value) || 500;
+      const maxLoss = Math.abs(parseFloat(document.getElementById('ai-max-loss').value) || 250);
+      const gPct = Math.max(0, Math.min(100, (totalPnl / goal) * 100));
+      const lPct = totalPnl < 0 ? Math.min(100, (Math.abs(totalPnl) / maxLoss) * 100) : 0;
+      document.getElementById('ai-goal-bar').style.width = `${gPct}%`;
+      document.getElementById('ai-goal-pct').textContent = `${gPct.toFixed(1)}%`;
+      document.getElementById('ai-loss-bar').style.width = `${lPct}%`;
+      document.getElementById('ai-loss-pct').textContent = `${lPct.toFixed(1)}%`;
+
+      if (state.activeTab === 'markets') renderMarketsList();
+      if (state.activeTab === 'trade') renderTradeTab();
+      if (state.activeTab === 'portfolio') renderPortfolio();
+    }
+
+    function renderAll() {
+      renderLiveTick();
+      renderAiLog();
+      renderPortfolio();
+    }
+
+    // =========================================================================
+    // 9. NAVIGATION, SHARE/EXPORT CSV & EVENTS
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.getElementById('main-scroll').scrollTop = 0;
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.className = `nav-btn flex flex-col items-center justify-center py-1 gap-0.5 relative ${active ? 'text-iosBlue' : 'text-iosGray'}`;
+      });
+      if (tab === 'trade') { renderTradeTab(); setTimeout(resizeChart, 20); }
+      if (tab === 'markets') renderMarketsList();
+      if (tab === 'portfolio') renderPortfolio();
+    }
+
+    function openTrade(sym) {
+      state.selectedSymbol = sym;
+      document.getElementById('switcher-sheet').classList.add('hidden');
+      const m = state.markets[sym];
+      if (m) document.getElementById('input-trigger-price').value = m.price.toFixed(m.decimals);
+      switchTab('trade');
+    }
+
+    function toggleWatchlist(sym) {
+      const i = state.watchlist.indexOf(sym);
+      if (i >= 0) state.watchlist.splice(i, 1); else state.watchlist.push(sym);
+      saveState();
+      renderMarketsList();
+      if (state.activeTab === 'trade') renderTradeTab();
+    }
+
+    function cancelPending(id) {
+      state.pendingOrders = state.pendingOrders.filter(o => o.id !== id);
+      saveState();
+      renderPortfolio();
+      showToast('Pending order canceled.', 'info');
+    }
+
+    function showToast(msg, type = 'info') {
+      const area = document.getElementById('toast-area');
+      const el = document.createElement('div');
+      const color = type === 'gain' ? 'text-iosGreen' : (type === 'loss' ? 'text-iosRed' : 'text-iosBlue');
+      el.className = `ios-glass ios-hairline rounded-2xl px-4 py-3 text-xs font-semibold ${color} shadow-2xl transition-opacity duration-300`;
+      el.textContent = msg;
+      area.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2600);
+    }
+
+    async function shareOrExportCsv() {
+      if (!state.tradeHistory.length) { showToast('No trades to export yet.', 'info'); return; }
+      const rows = [['Time','Source','Side','Symbol','Price','NotionalUSD','RealizedPnL']];
+      state.tradeHistory.forEach(t => rows.push([t.time, t.source, t.side, t.symbol, t.price, t.notional.toFixed(2), t.pnl === null ? '' : t.pnl.toFixed(2)]));
+      const csvText = rows.map(r => r.join(',')).join('\n');
+      const file = new File([csvText], `aegis_ios_trades_${Date.now()}.csv`, { type: 'text/csv' });
+
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ title: 'Aegis AI Trade History', files: [file] });
+          return;
+        } catch (_) {}
+      }
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported CSV trade history.', 'gain');
+    }
+
+    function renderSwitcher(q = '') {
+      const s = q.trim().toLowerCase();
+      const matches = Object.values(state.markets).filter(m => !s || m.symbol.toLowerCase().includes(s) || m.name.toLowerCase().includes(s)).slice(0, 40);
+      document.getElementById('switcher-list').innerHTML = matches.map(m => `
+        <button onclick="openTrade('${m.symbol}')" class="w-full px-2 py-3 flex items-center justify-between text-left active:bg-iosElevated">
+          <div>
+            <div class="text-sm font-semibold text-white">${m.symbol}</div>
+            <div class="text-xs text-iosGray">${m.name}</div>
+          </div>
+          <div class="text-sm font-semibold tabular-nums text-iosBlue">$${fmtPrice(m.price, m.decimals)}</div>
+        </button>
+      `).join('');
+    }
+
+    // Event Bindings
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // Bottom Sheets
+    const openSandboxSheet = () => {
+      document.getElementById('sheet-start-input').value = Math.round(state.startingBalance);
+      document.getElementById('sandbox-sheet').classList.remove('hidden');
+    };
+    document.getElementById('btn-open-sandbox-sheet').addEventListener('click', openSandboxSheet);
+    document.getElementById('btn-port-sandbox-settings').addEventListener('click', openSandboxSheet);
+    document.getElementById('btn-close-sandbox-sheet').addEventListener('click', () => document.getElementById('sandbox-sheet').classList.add('hidden'));
+    document.querySelectorAll('.preset-bal').forEach(b => b.addEventListener('click', () => document.getElementById('sheet-start-input').value = b.dataset.preset));
+    document.getElementById('btn-sheet-reset').addEventListener('click', () => {
+      const v = parseFloat(document.getElementById('sheet-start-input').value);
+      if (!isNaN(v) && v >= 100) { resetSandbox(v); document.getElementById('sandbox-sheet').classList.add('hidden'); }
+    });
+    document.getElementById('btn-sheet-deposit').addEventListener('click', () => {
+      const v = parseFloat(document.getElementById('sheet-adjust-input').value);
+      if (!isNaN(v) && v > 0) adjustCash(v);
+    });
+    document.getElementById('btn-sheet-withdraw').addEventListener('click', () => {
+      const v = parseFloat(document.getElementById('sheet-adjust-input').value);
+      if (!isNaN(v) && v > 0) adjustCash(-v);
+    });
+
+    // Safari Install Banner & Guide
+    document.getElementById('btn-open-install-guide').addEventListener('click', () => document.getElementById('install-sheet').classList.remove('hidden'));
+    document.getElementById('btn-close-install-sheet').addEventListener('click', () => document.getElementById('install-sheet').classList.add('hidden'));
+    document.getElementById('btn-dismiss-install').addEventListener('click', () => document.getElementById('safari-install-banner').classList.add('hidden'));
+
+    // Markets Search & Filter
+    const searchEl = document.getElementById('market-search');
+    searchEl.addEventListener('input', e => {
+      state.searchQuery = e.target.value; state.visibleLimit = 40;
+      document.getElementById('btn-clear-search').classList.toggle('hidden', !state.searchQuery);
+      renderMarketsList();
+    });
+    document.getElementById('btn-clear-search').addEventListener('click', () => {
+      searchEl.value = ''; state.searchQuery = ''; document.getElementById('btn-clear-search').classList.add('hidden'); renderMarketsList();
+    });
+    document.getElementById('market-sort').addEventListener('change', e => { state.sortBy = e.target.value; renderMarketsList(); });
+    document.querySelectorAll('.cat-pill').forEach(btn => btn.addEventListener('click', () => {
+      state.activeCategory = btn.dataset.cat; state.visibleLimit = 40;
+      document.querySelectorAll('.cat-pill').forEach(b => b.className = 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-medium bg-iosCard text-iosGray whitespace-nowrap transition');
+      btn.className = 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-iosBlue text-white whitespace-nowrap transition';
+      renderMarketsList();
+    }));
+    document.getElementById('btn-load-more').addEventListener('click', () => { state.visibleLimit += 40; renderMarketsList(); });
+
+    // Trade Controls
+    document.getElementById('btn-open-switcher').addEventListener('click', () => {
+      document.getElementById('switcher-sheet').classList.remove('hidden');
+      document.getElementById('switcher-search').value = '';
+      renderSwitcher('');
+    });
+    document.getElementById('btn-close-switcher').addEventListener('click', () => document.getElementById('switcher-sheet').classList.add('hidden'));
+    document.getElementById('switcher-search').addEventListener('input', e => renderSwitcher(e.target.value));
+    document.getElementById('btn-trade-star').addEventListener('click', () => toggleWatchlist(state.selectedSymbol));
+
+    document.querySelectorAll('.overlay-btn').forEach(btn => btn.addEventListener('click', () => {
+      const k = btn.dataset.overlay; state.overlays[k] = !state.overlays[k];
+      const map = { sma: 'bg-iosOrange/20 text-iosOrange font-semibold', ema: 'bg-iosPurple/20 text-iosPurple font-semibold', bb: 'bg-iosBlue/20 text-iosBlue font-semibold' };
+      btn.className = `overlay-btn px-2.5 py-1 rounded-full ${state.overlays[k] ? map[k] : 'bg-iosElevated text-iosGray font-medium'}`;
+      drawChart();
+    }));
+
+    document.getElementById('btn-side-buy').addEventListener('click', () => {
+      state.orderSide = 'BUY';
+      document.getElementById('btn-side-buy').className = 'py-2 rounded-[9px] text-sm font-semibold bg-iosGreen text-black shadow transition';
+      document.getElementById('btn-side-sell').className = 'py-2 rounded-[9px] text-sm font-medium text-iosGray transition';
+      updateOrderButton();
+    });
+    document.getElementById('btn-side-sell').addEventListener('click', () => {
+      state.orderSide = 'SELL';
+      document.getElementById('btn-side-sell').className = 'py-2 rounded-[9px] text-sm font-semibold bg-iosRed text-white shadow transition';
+      document.getElementById('btn-side-buy').className = 'py-2 rounded-[9px] text-sm font-medium text-iosGray transition';
+      updateOrderButton();
+    });
+    document.querySelectorAll('.otype-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.orderType = btn.dataset.otype;
+      document.querySelectorAll('.otype-btn').forEach(b => b.className = 'otype-btn py-1.5 rounded-[8px] font-medium text-iosGray transition');
+      btn.className = 'otype-btn py-1.5 rounded-[8px] font-semibold bg-iosCard text-white shadow transition';
+      document.getElementById('trigger-price-wrap').classList.toggle('hidden', state.orderType === 'MARKET');
+      document.getElementById('trigger-price-label').textContent = state.orderType === 'LIMIT' ? 'Limit Price (USD)' : 'Stop Trigger Price (USD)';
+      const m = state.markets[state.selectedSymbol];
+      if (m) document.getElementById('input-trigger-price').value = m.price.toFixed(m.decimals);
+      updateOrderButton();
+    }));
+    document.querySelectorAll('.alloc-btn').forEach(btn => btn.addEventListener('click', () => {
+      const pct = parseFloat(btn.dataset.alloc);
+      let base = state.cash;
+      if (state.orderSide === 'SELL') {
+        const p = state.positions[state.selectedSymbol], m = state.markets[state.selectedSymbol];
+        base = p && m ? p.qty * m.price : 0;
+      }
+      document.getElementById('trade-amount').value = Math.max(10, Math.floor(base * pct));
+      renderTradeTab();
+    }));
+    document.getElementById('trade-amount').addEventListener('input', renderTradeTab);
+    document.getElementById('btn-submit-order').addEventListener('click', () => {
+      const amt = parseFloat(document.getElementById('trade-amount').value);
+      if (isNaN(amt) || amt <= 0) return;
+      if (state.orderType === 'MARKET') {
+        if (state.orderSide === 'BUY') {
+          executeBuy(state.selectedSymbol, amt, 'MANUAL', parseFloat(document.getElementById('input-tp-pct').value) || null, parseFloat(document.getElementById('input-sl-pct').value) || null);
+        } else executeSell(state.selectedSymbol, amt, 'MANUAL');
+      } else {
+        const trig = parseFloat(document.getElementById('input-trigger-price').value);
+        if (isNaN(trig) || trig <= 0) { showToast('Enter a valid trigger price.', 'loss'); return; }
+        state.pendingOrders.unshift({ id: 'O' + Date.now().toString().slice(-5), side: state.orderSide, type: state.orderType, symbol: state.selectedSymbol, triggerPrice: trig, notional: amt });
+        saveState(); renderPortfolio();
+        showToast(`${state.orderType} ${state.orderSide} queued for ${state.selectedSymbol}`, 'info');
+      }
+    });
+
+    // AI & Portfolio Events
+    document.getElementById('ai-master-toggle').addEventListener('click', () => setAiRunning(!state.aiRunning));
+    document.getElementById('btn-scan-now').addEventListener('click', () => runAiScan());
+    document.getElementById('ai-min-conf').addEventListener('input', e => document.getElementById('ai-conf-label').textContent = `${e.target.value}%`);
+    document.querySelectorAll('.engine-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.aiEngine = btn.dataset.engine;
+      document.querySelectorAll('.engine-btn').forEach(b => b.className = 'engine-btn py-2 rounded-[9px] font-medium text-iosGray transition');
+      btn.className = 'engine-btn py-2 rounded-[9px] font-semibold bg-iosCard text-white shadow transition';
+      document.getElementById('gemini-config-box').classList.toggle('hidden', state.aiEngine !== 'GEMINI');
+      saveState();
+    }));
+    document.getElementById('select-gemini-model').addEventListener('change', e => { state.geminiModel = e.target.value; saveState(); });
+    document.getElementById('input-gemini-key').addEventListener('input', e => { state.geminiKey = e.target.value; saveState(); });
+    document.getElementById('btn-dismiss-guardrail').addEventListener('click', () => { state.shutdownTriggered = false; document.getElementById('guardrail-banner').classList.add('hidden'); });
+    document.getElementById('btn-close-all-pos').addEventListener('click', () => Object.keys(state.positions).forEach(s => executeSell(s, null, 'MANUAL')));
+    document.getElementById('btn-share-csv').addEventListener('click', shareOrExportCsv);
+
+    // Bootstrap
+    window.addEventListener('resize', resizeChart);
+    window.addEventListener('load', () => {
+      generateAppleTouchIconAndManifest();
+      loadState();
+      initMarkets();
+      buildTicker();
+
+      // Show Safari Install Prompt if on iOS Safari and not yet installed
+      const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      if (isIos && !window.navigator.standalone) {
+        document.getElementById('safari-install-banner').classList.remove('hidden');
+      }
+
+      document.getElementById('select-gemini-model').value = state.geminiModel;
+      document.getElementById('input-gemini-key').value = state.geminiKey;
+      if (state.aiEngine === 'GEMINI') document.querySelector('[data-engine="GEMINI"]').click();
+
+      renderAll();
+      connectBinanceWS();
+      setInterval(simTick, 1000);
+    });
+  </script>
+</body>
+</html>
+```
